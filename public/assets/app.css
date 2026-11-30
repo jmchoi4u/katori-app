@@ -1,0 +1,653 @@
+/* app.css — 카토리 손님 앱의 모든 모양.
+ *
+ * 색은 :root의 변수(--이름)로만 쓴다. 어두운 화면에서는 아래 @media에서 변수 값만 바꾼다.
+ * 색 조합은 드라이브 사이트(검정·금색)와 같다. 글자 대비는 4.5:1 이상인 조합만 쓴다.
+ * 글자 크기는 rem: 폰 설정에서 글자를 키우면 같이 커진다.
+ * CSP 때문에 HTML의 style="" 속성은 쓰지 않는다. 바뀌는 모양은 class나 data-* 로 고른다.
+ */
+
+:root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --line: #d2d2d7;
+    --ink: #0b0b0f;
+    --gold: #ffc800;
+    --gold-text: #8a6500;
+    --on-ink: #ffffff;
+    --on-ink-muted: #a1a1a6;
+    --ink-line: #2c2c31;
+    --bone: #e8e8ed;
+    --bone-on-ink: #2c2c31;
+    --delay-bg: #fff4cc;
+    --delay-line: #ecd27a;
+    --btn-bg: #0b0b0f;
+    --btn-fg: #ffffff;
+    --btn2-bg: #ffffff;
+    --focus: #0b0b0f;
+    --hero-line: transparent;
+    --gutter: 20px;
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --text: #f5f5f7;
+        --muted: #a1a1a6;
+        --line: #3a3a3c;
+        --gold-text: #ffc800;
+        --bone: #2c2c2e;
+        --delay-bg: #2b2307;
+        --delay-line: #5c4a10;
+        --btn-bg: #ffc800;
+        --btn-fg: #0b0b0f;
+        --btn2-bg: #1c1c1e;
+        --focus: #ffc800;
+        --hero-line: #2c2c31;
+    }
+}
+
+/* 좁은 폰(320px 등)은 좌우 여백을 조금 줄인다. */
+@media (max-width: 359px) {
+    :root { --gutter: 16px; }
+}
+
+/* ── 바탕 ─────────────────────────────────────── */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--bg);
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 0.9375rem; /* 15px */
+    line-height: 1.5;
+    word-break: keep-all;      /* 한글은 낱말 단위로 줄바꿈 */
+    overflow-wrap: anywhere;   /* 아주 긴 영문·숫자만 어쩔 수 없이 끊는다 */
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, p, ol, ul { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+
+/* 키보드 초점은 늘 눈에 보이게 */
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.sr-only {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0; border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.skip {
+    position: absolute;
+    left: 12px; top: -100px;
+    z-index: 50;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-weight: 700;
+    text-decoration: none;
+}
+.skip:focus { top: calc(8px + env(safe-area-inset-top, 0px)); }
+
+/* 화면 틀: 가운데 한 줄, 노치·홈 막대(안전 영역)만큼 비켜서 */
+.app {
+    max-width: 560px;
+    margin: 0 auto;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.main:focus { outline: none; }
+
+/* 아래 고정 버튼이 있을 때 내용이 가려지지 않게 */
+.has-dock .app { padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)); }
+
+/* ── 머리 ─────────────────────────────────────── */
+
+.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 60px;
+    padding: 8px 0;
+    margin: 0 -10px; /* 아이콘 버튼의 빈 테두리만큼 바깥으로 */
+}
+.top-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+.top-spacer { flex: 0 0 44px; }
+
+.home-top { padding: 20px 0 16px; }
+.brand { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+.page-title { font-size: 1.5rem; font-weight: 700; line-height: 1.3; }
+
+.icon-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* ── 버튼 ─────────────────────────────────────── */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn-primary { background: var(--btn-bg); color: var(--btn-fg); }
+.btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
+.btn-block { width: 100%; }
+.btn-ghost {
+    min-height: 44px;
+    padding: 6px 12px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+}
+.btn:disabled { cursor: default; opacity: 0.6; }
+
+/* ── 카드 ─────────────────────────────────────── */
+
+.card {
+    padding: 18px;
+    border-radius: 20px;
+    background: var(--card);
+}
+.card-title {
+    margin-bottom: 8px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/* ── 진행 화면: 큰 카드(hero) ─────────────────────
+ * data-state에 따라 색 변수만 바꾼다: working(검정) · ready(금색) · closed(흰 카드)
+ */
+
+.hero {
+    --hero-bg: var(--ink);
+    --hero-fg: var(--on-ink);
+    --hero-muted: var(--on-ink-muted);
+    --hero-accent: var(--gold);
+    --seg-done-bg: var(--gold);
+    --seg-done-fg: var(--ink);
+    --seg-now-line: var(--gold);
+    --seg-todo-line: #6e6e73;
+    --focus: var(--gold);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid var(--hero-line);
+    border-radius: 20px;
+    background: var(--hero-bg);
+    color: var(--hero-fg);
+}
+.hero[data-state="ready"] {
+    --hero-bg: var(--gold);
+    --hero-fg: var(--ink);
+    --hero-muted: #3f3300;
+    --hero-accent: var(--ink);
+    --seg-done-bg: var(--ink);
+    --seg-done-fg: var(--gold);
+    --focus: var(--ink);
+    border-color: transparent;
+}
+/* 취소된 예약: 흰 카드에 차분한 글(빨강·경고색 없이) */
+.hero[data-state="closed"],
+.hero[data-state="canceled"] {
+    --hero-bg: var(--card);
+    --hero-fg: var(--text);
+    --hero-muted: var(--muted);
+    --hero-accent: var(--gold-text);
+    --seg-done-bg: var(--text);
+    --seg-done-fg: var(--card);
+    --focus: var(--text);
+    border-color: transparent;
+}
+
+.hero-meta {
+    color: var(--hero-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.hero-meta .dot { padding: 0 2px; }
+.hero-sample {
+    align-self: flex-start;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--hero-accent);
+    color: var(--hero-bg);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+/* 다 됐을 때만 보이는 체크 동그라미 */
+.hero-icon { display: none; }
+.hero[data-state="ready"] .hero-icon,
+.hero[data-state="closed"] .hero-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-top: 6px;
+    border-radius: 999px;
+    background: var(--hero-fg);
+    color: var(--hero-bg);
+}
+
+.headline {
+    margin-top: 4px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+/* 단계가 바뀌었을 때 큰 줄이 아래에서 살짝 떠오르며 바뀐다 */
+.headline.is-new { animation: headline-in 420ms ease-out; }
+@keyframes headline-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+.eta {
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ink-line);
+}
+.hero[data-state="ready"] .eta { border-top-color: rgb(11 11 15 / 0.2); }
+.hero[data-state="closed"] .eta,
+.hero[data-state="canceled"] .eta { border-top-color: var(--line); }
+.eta-label { color: var(--hero-muted); font-size: 0.8125rem; }
+.eta-when {
+    color: var(--hero-accent);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+.hero[data-state="ready"] .eta-when,
+.hero[data-state="closed"] .eta-when { color: var(--hero-fg); font-size: 1.0625rem; }
+/* 시각이 아직 없거나 지났을 때는 금색 큰 글 대신 차분한 보통 글로 */
+.hero[data-eta="none"] .eta-when,
+.hero[data-eta="overdue"] .eta-when,
+.hero[data-eta="canceled"] .eta-when { color: var(--hero-fg); font-size: 1.0625rem; }
+.eta-left { color: var(--hero-fg); font-size: 0.9375rem; }
+
+/* ── 단계 막대 ───────────────────────────────────
+ * 칸마다 같은 너비(1fr)라서 단계가 6개여도 넘치지 않는다.
+ * 색만으로 구분하지 않는다: 지남=체크, 지금=가운데 점, 남음=빈 테두리.
+ */
+
+.progress { margin-top: 14px; }
+
+.steps {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 4px;
+}
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+}
+.seg {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--seg-todo-line);
+    background: transparent;
+}
+.seg-check, .seg-dot { display: none; }
+
+.step.is-done .seg {
+    border-color: var(--seg-done-bg);
+    background: var(--seg-done-bg);
+    color: var(--seg-done-fg);
+}
+.step.is-done .seg-check { display: block; }
+
+.step.is-current .seg {
+    border: 2px solid var(--seg-now-line);
+    background: rgb(255 200 0 / 0.22);
+    overflow: hidden;
+}
+.step.is-current .seg-dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--gold);
+    animation: dot-breathe 1.6s ease-in-out infinite;
+}
+/* 지금 칸 안을 금빛이 천천히 지나간다 = "지금 하고 있어요" 느낌 */
+.step.is-current .seg::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: -40%;
+    width: 40%;
+    background: rgb(255 200 0 / 0.45);
+    border-radius: 999px;
+    animation: seg-sweep 2.4s ease-in-out infinite;
+}
+@keyframes dot-breathe {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.6; }
+}
+@keyframes seg-sweep {
+    from { left: -40%; }
+    to { left: 100%; }
+}
+
+/* 단계 이름: 칸이 넉넉할 때만 칸 아래에 보인다(좁으면 아래 "3 / 6단계 · 수리" 줄이 대신 알려 준다).
+ * em 기준이라 글자를 키우면 더 일찍 숨는다 → 글자 크기 200%에서도 안 겹친다. */
+.step-name {
+    display: none;
+    color: var(--hero-muted);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    text-align: center;
+}
+.step.is-current .step-name { color: var(--hero-fg); font-weight: 700; }
+@media (min-width: 23em) {
+    .step-name { display: block; }
+    .steps[data-count="6"] .step-name,
+    .steps[data-count="7"] .step-name,
+    .steps[data-count="8"] .step-name { display: none; }
+}
+@media (min-width: 26em) {
+    .steps[data-count="6"] .step-name { display: block; }
+}
+
+.progress-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    margin-top: 10px;
+    color: var(--hero-muted);
+    font-size: 0.8125rem;
+}
+#step-caption { color: var(--hero-fg); font-weight: 600; }
+
+/* ── 마지막 확인 줄 ──────────────────────────── */
+
+.check-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 0 4px;
+}
+.checked {
+    flex: 1 1 12em;
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+.checked[data-mode="offline"],
+.checked[data-mode="trouble"],
+.checked[data-mode="waiting"] { color: var(--text); font-weight: 600; }
+.btn-ghost.is-busy svg { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── 늦어짐 띠: 눈에 띄되 겁주지 않게(빨강 대신 옅은 금색) ── */
+
+.band-delay {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    border: 1px solid var(--delay-line);
+    border-radius: 20px;
+    background: var(--delay-bg);
+}
+.band-icon { flex: 0 0 auto; color: var(--gold-text); padding-top: 1px; }
+.band-text { min-width: 0; }
+.band-title { font-size: 0.9375rem; font-weight: 700; line-height: 1.4; }
+.band-note { margin-top: 2px; }
+
+/* ── 가게의 한마디: 말풍선 ─────────────────────── */
+
+.note { padding: 0 2px; }
+.note-from {
+    margin: 0 0 6px 4px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.bubble {
+    position: relative;
+    padding: 14px 18px;
+    border-radius: 6px 20px 20px 20px; /* 왼쪽 위만 덜 둥글게 = 말한 쪽 */
+    background: var(--card);
+}
+
+/* ── 기록 ─────────────────────────────────────── */
+
+.history { display: flex; flex-direction: column; }
+.history-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+.history-row:first-child { border-top: 0; padding-top: 2px; }
+.history-time {
+    flex: 0 0 auto;
+    min-width: 5.5em;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+.history-name { font-weight: 600; }
+.history-row:last-child .history-name { color: var(--text); }
+
+/* ── 아래 고정 전화 버튼 ─────────────────────── */
+
+.dock {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 20;
+    padding: 12px max(var(--gutter), env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(var(--gutter), env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+}
+.dock-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 520px;
+    margin: 0 auto;
+}
+.dock-row .btn { flex: 1 1 8em; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+.dock-row .btn-primary { flex-grow: 1.5; } /* 전화가 주 버튼: 둘이 나란할 때 더 넓게, 글이 한 줄에 들게 */
+
+/* ── 가게 이용 안내 · 입금 계좌 카드 ─────────────── */
+
+.info-card { gap: 6px; }
+.guide-text { white-space: pre-line; overflow-wrap: anywhere; }
+.door {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+}
+.door-label { color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
+.door-code,
+.pay-number {
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    -webkit-user-select: all; /* 길게 누르면 번호 전체가 잡히게(복사 버튼이 안 될 때) */
+    user-select: all;
+}
+.pay-bank { color: var(--muted); font-weight: 600; }
+.pay-holder { color: var(--muted); font-size: 0.9375rem; }
+.info-card .btn { margin-top: 8px; }
+.copy-note { color: var(--text); font-size: 0.875rem; font-weight: 600; }
+
+/* ── 오류 화면 ───────────────────────────────── */
+
+.view-error {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 24px 20px;
+}
+.error-icon { color: var(--gold-text); }
+.error-title { font-size: 1.375rem; font-weight: 700; line-height: 1.35; }
+.error-title:focus { outline: none; }
+.error-body { color: var(--text); }
+.error-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+}
+.error-actions .btn { width: 100%; }
+
+/* ── 불러오는 중(뼈대) ────────────────────────── */
+
+.view-loading { display: flex; flex-direction: column; gap: 12px; }
+.hero-skeleton { gap: 12px; min-height: 260px; }
+.card { display: flex; flex-direction: column; }
+.view-loading .card { gap: 12px; }
+.bone {
+    display: block;
+    height: 14px;
+    border-radius: 8px;
+    background: var(--bone);
+    animation: bone-pulse 1.4s ease-in-out infinite;
+}
+.hero .bone { background: var(--bone-on-ink); }
+.bone-sm { width: 45%; }
+.bone-md { width: 70%; height: 18px; }
+.bone-lg { width: 90%; height: 30px; }
+.bone-bar { width: 100%; height: 22px; margin-top: auto; border-radius: 999px; }
+@keyframes bone-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+/* ── 내 차 목록 ───────────────────────────────── */
+
+.track-list { display: flex; flex-direction: column; gap: 12px; }
+.track-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-right: 8px;
+    border-radius: 20px;
+    background: var(--card);
+}
+.track-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 44px;
+    padding: 16px 0 16px 18px;
+    border-radius: 20px;
+    text-decoration: none;
+}
+.track-car { font-size: 1.0625rem; font-weight: 700; line-height: 1.4; }
+.track-line { font-size: 0.9375rem; }
+.track-checked { color: var(--muted); font-size: 0.8125rem; }
+.track-item.is-closed .track-car,
+.track-item.is-closed .track-line { color: var(--muted); }
+.track-remove { color: var(--muted); }
+
+.empty { align-items: flex-start; gap: 8px; padding: 24px 20px; }
+.empty-icon { color: var(--gold-text); }
+.empty .btn { margin-top: 8px; width: 100%; }
+.home-note { padding: 4px 4px 0; color: var(--muted); font-size: 0.8125rem; }
+
+/* ── 404 ──────────────────────────────────────── */
+
+.notfound { margin-top: 24px; gap: 10px; padding: 24px 20px; }
+
+/* ── 움직임 줄이기 설정을 켠 사람에게는 움직이는 것을 모두 멈춘다 ── */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .step.is-current .seg::after { display: none; }
+}

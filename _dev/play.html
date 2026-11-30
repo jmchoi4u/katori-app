@@ -1,0 +1,256 @@
+<!doctype html>
+<!-- 시험장(개발 서버 전용): 왼쪽 직원 폰 + 오른쪽 손님 폰을 나란히. 같은 메모리 저장소를 본다.
+     직원 쪽 버튼을 누르면 → /_dev/api → 저장소 → 손님 폰이 /api/app 으로 다시 읽는다.
+     손님 카톡·문자는 절대 안 보낸다(미리보기 글만).
+     스크립트·스타일은 따로 파일로(CSP가 인라인을 막는다). -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>카토리 시험장</title>
+  <link rel="stylesheet" href="/_dev/play.css">
+  <script type="module" src="/_dev/play.js"></script>
+</head>
+<body>
+  <header class="head">
+    <div>
+      <h1>카토리 시험장</h1>
+      <p class="sub">왼쪽은 <b>직원 폰</b>, 오른쪽은 <b>손님 폰</b>이에요. 왼쪽 버튼을 누르면 오른쪽이 바로 바뀌어요.</p>
+    </div>
+    <p class="badge">연습용 · 카톡은 안 나가요 · 서버를 끄면 사라져요</p>
+  </header>
+
+  <!-- 데이터가 지나가는 길. 버튼을 누를 때마다 차례로 불이 들어온다. -->
+  <ol class="flow" id="flow" aria-label="데이터가 지나가는 길">
+    <li><b>직원 버튼</b><span>누름</span></li>
+    <li><b>풀이</b><span>한 줄 → 칸</span></li>
+    <li><b>직원 서버</b><span>규칙 검사</span></li>
+    <li><b>저장소</b><span>app_tracks 표</span></li>
+    <li><b>손님 서버</b><span>안전한 칸만</span></li>
+    <li><b>손님 폰</b><span>화면 갱신</span></li>
+  </ol>
+  <p class="flow-msg" id="flow-msg" role="status">예시 줄을 눌러 넣어 보거나, 칠판 줄을 눌러 보세요.</p>
+
+  <main class="stage">
+    <!-- ───── 직원 폰 ───── -->
+    <section class="phone staff" aria-label="직원 폰">
+      <div class="phone-bar"><span>직원 앱</span><span id="phone-title">오늘 칠판</span></div>
+      <div class="phone-body">
+        <div class="seg-tabs" role="tablist">
+          <button type="button" role="tab" id="tab-board" aria-selected="true">오늘 칠판</button>
+          <button type="button" role="tab" id="tab-list" aria-selected="false">지금 맡은 차</button>
+        </div>
+
+        <!-- 오늘 칠판 -->
+        <div id="pane-board">
+          <div class="datebar">
+            <button type="button" class="arrow" id="day-prev" aria-label="전날">‹</button>
+            <span class="d"><span id="day-title"></span><small id="day-today-mark">오늘</small></span>
+            <button type="button" class="arrow" id="day-next" aria-label="다음 날">›</button>
+          </div>
+          <div class="chips board-shops" id="board-shops">
+            <button type="button" data-shop="geumi" aria-pressed="true">금이점</button>
+            <button type="button" data-shop="mokgam" aria-pressed="false">목감점</button>
+            <button type="button" id="day-today" hidden>오늘로</button>
+          </div>
+          <p class="totals" id="board-totals"></p>
+
+          <form class="line-input" id="line-form">
+            <input id="line-input" type="text" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"
+              placeholder="칠판에 쓰듯 한 줄 넣기…" aria-label="칠판 한 줄">
+            <button type="submit">＋ 넣기</button>
+          </form>
+          <div class="examples" id="examples" aria-label="칠판 예시 줄"></div>
+
+          <div class="rows" id="board-rows"></div>
+          <div id="carry-box" hidden>
+            <p class="carry-head">어제부터 있는 차</p>
+            <div class="rows" id="carry-rows"></div>
+          </div>
+        </div>
+
+        <!-- 지금 맡은 차(옛 목록) -->
+        <div id="pane-list" hidden>
+          <div class="cars" id="cars"></div>
+
+          <div class="control" id="control" hidden>
+            <p class="ctl-title" id="ctl-title"></p>
+            <div class="mini-steps" id="ctl-steps"></div>
+            <button type="button" class="big" id="btn-main"></button>
+            <button type="button" class="link-btn" id="btn-back">↩ 잘못 눌렀어요 (한 칸 되돌리기)</button>
+
+            <p class="label">다 되는 시각</p>
+            <div class="chips" id="eta-chips"></div>
+
+            <p class="label">늦어지면 한 번에 알리기</p>
+            <div class="chips" id="delay-chips"></div>
+
+            <p class="label">손님에게 한마디</p>
+            <form class="row" id="note-form">
+              <input id="note-input" maxlength="200" placeholder="예: 범퍼 안쪽도 같이 봐 드릴게요">
+              <button type="submit">저장</button>
+            </form>
+          </div>
+          <button type="button" class="link-btn" id="tab-new">+ 바로 들어온 차 넣기(예약 없이)</button>
+        </div>
+
+        <form id="pane-new" class="new" hidden>
+          <p class="label">무슨 일로 왔나요?</p>
+          <div class="kinds" id="kinds">
+            <button type="button" data-kind="repair" aria-pressed="true">🔧<span>사고수리·정비</span></button>
+            <button type="button" data-kind="wash" aria-pressed="false">🫧<span>세차·디테일링</span></button>
+            <button type="button" data-kind="wrap" aria-pressed="false">🎨<span>랩핑·PPF</span></button>
+          </div>
+          <p class="label">가게</p>
+          <div class="chips" id="shops">
+            <button type="button" data-shop="mokgam" aria-pressed="true">목감점</button>
+            <button type="button" data-shop="geumi" aria-pressed="false">금이점</button>
+          </div>
+          <p class="label">차종</p>
+          <input name="car" maxlength="40" placeholder="예: 현대 그랜저" required>
+          <p class="label">번호판 (손님 화면엔 끝 4자리만)</p>
+          <input name="plate" maxlength="12" placeholder="예: 12가3456">
+          <button type="submit" class="big">차 받았어요 · 링크 만들기</button>
+        </form>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+
+      <!-- 되돌리기 토스트(11-3) -->
+      <div class="toast" id="toast" role="status" hidden>
+        <div class="toast-body"><span id="toast-text"></span><span class="cd"><i id="toast-bar"></i></span></div>
+        <button type="button" id="toast-undo">되돌리기</button>
+      </div>
+    </section>
+
+    <!-- ───── 넣기 창 · 줄 창: 넓은 화면에선 칠판 옆에 나란히, 좁은 화면에선 아래에서 올라옴(11-13) ───── -->
+    <div class="dim" id="dim" hidden></div>
+    <aside class="sheet" id="sheet-add" aria-label="넣기 창" hidden>
+      <div class="grab"></div>
+      <h3 id="add-title">이렇게 넣을까요?</h3>
+      <p class="warn-line" id="add-leftover" hidden></p>
+
+      <p class="lab">시각 <small id="add-date"></small></p>
+      <div class="ap" id="add-half">
+        <button type="button" data-half="오전">오전</button>
+        <button type="button" data-half="오후">오후</button>
+      </div>
+      <div class="hours" id="add-hours"></div>
+      <div class="mins" id="add-mins"></div>
+      <p class="timebig" id="add-readback"></p>
+      <button type="button" class="mini-btn" id="add-now">지금 들어왔어요</button>
+
+      <p class="lab">차</p>
+      <input id="add-car" maxlength="40" autocomplete="off" placeholder="예: 카니발">
+      <div class="opts" id="add-car-chips"></div>
+
+      <p class="lab">종류</p>
+      <div class="opts" id="add-kind">
+        <button type="button" data-kind="wash">세차</button>
+        <button type="button" data-kind="repair">수리</button>
+        <button type="button" data-kind="wrap">랩핑</button>
+      </div>
+
+      <p class="lab">가격표에서 누르기 <small>연습 가격표 · 지어낸 값</small></p>
+      <div class="prices" id="add-prices"></div>
+      <div id="add-classes"></div>
+      <div class="opts" id="add-addons"></div>
+      <div class="manual" id="add-manual" hidden>
+        <input id="add-price" inputmode="decimal" maxlength="6" placeholder="금액(만) 예: 13">
+      </div>
+
+      <p class="lab">일 <small>칠판에 적는 글</small></p>
+      <input id="add-job" maxlength="40" autocomplete="off" placeholder="예: 세차 랩핑">
+
+      <p class="lab">표시</p>
+      <div class="opts" id="add-tags"></div>
+
+      <div id="add-phone-box">
+        <p class="lab">손님 휴대폰 <small>칠판 화면엔 끝 4자리만</small></p>
+        <input id="add-phone" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="010-0000-0000">
+        <label class="check" id="add-notify-row" hidden>
+          <input type="checkbox" id="add-notify" checked> 예약 확인 카톡 보내기 <small>(연습: 미리보기만)</small>
+        </label>
+      </div>
+
+      <div class="total"><span>합계</span><b id="add-total"></b></div>
+      <p class="warn-line" id="add-why" hidden></p>
+      <div class="row2">
+        <button type="button" class="b2" id="add-cancel">그만두기</button>
+        <button type="button" class="b1" id="add-go">넣기</button>
+      </div>
+    </aside>
+
+    <aside class="sheet" id="sheet-row" aria-label="줄 창" hidden>
+      <div class="grab"></div>
+      <h3 id="row-title"></h3>
+      <p class="meta" id="row-meta"></p>
+      <div class="steps" id="row-steps"></div>
+      <div class="stepnames" id="row-stepnames"></div>
+      <button type="button" class="big" id="row-main"></button>
+      <p class="hint">잘못 눌렀으면 위의 "되돌리기"나 아래 "한 칸 뒤로"</p>
+
+      <div class="phone-line">
+        <span id="row-phone"></span>
+        <form class="row" id="row-phone-form">
+          <input id="row-phone-input" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="010-0000-0000" aria-label="손님 휴대폰">
+          <button type="submit">번호 저장</button>
+        </form>
+      </div>
+      <div class="offer" id="row-offer" hidden>
+        <span>예약 확인 카톡을 보낼까요?</span>
+        <button type="button" id="offer-yes">보내기(미리보기)</button>
+        <button type="button" id="offer-no">안 보내요</button>
+      </div>
+
+      <div class="agrid">
+        <button type="button" class="act undo" id="act-back"><i>↩</i>한 칸 뒤로</button>
+        <button type="button" class="act warn" id="act-cancel"><i>✕</i>예약 취소</button>
+        <button type="button" class="act" id="act-link"><i>🔗</i>손님 화면</button>
+        <button type="button" class="act" id="act-share"><i>💬</i>단톡 공유</button>
+        <button type="button" class="act" id="act-delay"><i>⌛</i>늦어져요</button>
+        <button type="button" class="act" id="act-preview"><i>✉</i>카톡 미리보기</button>
+        <button type="button" class="act" id="act-unpick"><i>↺</i>찾아감 취소</button>
+        <button type="button" class="act" id="act-phone-clear"><i>⌫</i>번호 지우기</button>
+      </div>
+      <div class="who" id="row-acts"></div>
+      <button type="button" class="link-btn" id="row-close">닫기</button>
+    </aside>
+
+    <div class="dlg" id="cancel-dlg" role="dialog" aria-modal="true" aria-labelledby="cancel-title" hidden>
+      <h3 id="cancel-title"></h3>
+      <p id="cancel-text"></p>
+      <div class="reasons" id="cancel-reasons"></div>
+      <input id="cancel-own" maxlength="40" placeholder="이유 (40자까지)" hidden>
+      <div class="btns">
+        <button type="button" class="keep" id="cancel-keep">그만두기</button>
+        <button type="button" class="go" id="cancel-go">취소하기</button>
+      </div>
+    </div>
+
+    <!-- ───── 손님 폰 ───── -->
+    <section class="customer" aria-label="손님 폰">
+      <div class="phone cust">
+        <div class="phone-bar"><span>손님 폰</span><span>링크로 연 화면</span></div>
+        <iframe id="cust-frame" title="손님이 보는 화면" src="/t/#sample"></iframe>
+      </div>
+      <p class="cust-note" id="cust-note" hidden></p>
+      <div class="kakao" id="kakao" hidden>
+        <p class="sms-from">손님에게 가는 카톡 <small>연습용: 카톡은 안 나가요</small></p>
+        <div class="bub">
+          <p class="bt" id="kakao-title"></p>
+          <p class="bb" id="kakao-text"></p>
+          <p class="bk" id="kakao-button"></p>
+        </div>
+      </div>
+      <div class="sms" id="sms" hidden>
+        <p class="sms-from">손님에게 가는 문자 <small>연습용: 문자도 안 나가요</small></p>
+        <p class="bubble" id="sms-text"></p>
+        <div class="row">
+          <button type="button" id="btn-copy">링크 복사</button>
+          <a id="btn-open" target="_blank" rel="noopener">새 창으로 열기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+node_modules/
+.netlify/
+.env
+.env.*
+.local/
+*.local.json
+CLAUDE.local.md
+test-results/
+.DS_Store
+# 스토어 포장(3단계)에서 생기는 것
+android/
+ios/

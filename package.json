@@ -1,0 +1,15 @@
+{
+  "name": "katori-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "카토리 손님용 진행상황 앱 (1단계: 메모리 저장소 + 로컬 개발 서버)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node _dev/server.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check:supabase": "node _dev/check-supabase.mjs"
+  }
+}

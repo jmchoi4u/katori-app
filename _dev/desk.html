@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- 직원 흉내 화면(개발 서버 전용). 꾸밈 없이 큰 버튼만. 스크립트·스타일은 따로 파일로(CSP가 인라인을 막는다). -->
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연습용 직원 화면</title>
+  <link rel="stylesheet" href="/_dev/desk.css">
+  <script src="/_dev/desk.js" defer></script>
+</head>
+<body>
+  <h1>연습용 직원 화면</h1>
+  <p class="hint">개발 서버에서만 보여요. 서버를 끄면 만든 건이 다 사라져요.</p>
+
+  <section>
+    <h2>새 건 만들기</h2>
+    <form id="create-form">
+      <label>가게
+        <select name="shop">
+          <option value="mokgam">목감점</option>
+          <option value="geumi">금이점</option>
+        </select>
+      </label>
+      <label>종류
+        <select name="kind">
+          <option value="repair">사고수리·정비</option>
+          <option value="wash">세차·디테일링</option>
+          <option value="wrap">랩핑·PPF</option>
+        </select>
+      </label>
+      <label>차종 <input name="car" maxlength="40" placeholder="현대 쏘나타"></label>
+      <label>번호판 <input name="plate" maxlength="12" placeholder="12가3456"></label>
+      <label>뺄 단계 id(쉼표로, 예: paint) <input name="skip"></label>
+      <label>한마디 <input name="note" maxlength="200"></label>
+      <button type="submit">만들기</button>
+    </form>
+    <p id="created-link"></p>
+  </section>
+
+  <section>
+    <h2>진행 건 <button type="button" id="reload">새로 보기</button></h2>
+    <p id="message"></p>
+    <div id="list"></div>
+  </section>
+</body>
+</html>

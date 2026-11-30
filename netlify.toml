@@ -1,0 +1,35 @@
+# 카토리 손님 앱 배포 설정.
+# 머리말(headers)은 개발 서버(_dev/headers.mjs)와 같아야 한다 — tests/config.test.mjs가 비교한다.
+
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  # 테스트가 하나라도 깨지면 배포하지 않는다
+  command = "npm test"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 손님 화면이 부르는 주소 → 함수(netlify/functions/app.mjs)
+[[redirects]]
+  from = "/api/app"
+  to = "/.netlify/functions/app"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+    X-Robots-Tag = "noindex"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+
+# 진행 화면 HTML: 열 때마다 서버에 "바뀌었나?"만 묻는다(no-cache, 안 바뀌었으면 짧은 304).
+# no-store는 쓰지 않는다 — 이 HTML에는 손님 정보가 없고(토큰은 # 뒤, 내용은 API로 옴),
+# no-store면 뒤로 가기 캐시(bfcache)가 안 돼서 목록 ↔ 진행 화면을 오갈 때마다 새로 받는다.
+# API 응답(/api/app)의 no-store는 handler가 따로 붙이고 그대로다.
+[[headers]]
+  for = "/t/*"
+  [headers.values]
+    Cache-Control = "no-cache"

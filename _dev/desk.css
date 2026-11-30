@@ -1,0 +1,14 @@
+/* 직원 흉내 화면 — 꾸밈 없이, 누르기 쉬운 큰 버튼 위주 */
+body { font-family: system-ui, sans-serif; margin: 16px; max-width: 720px; background: #fff; color: #111; }
+h1 { font-size: 22px; }
+h2 { font-size: 18px; margin-top: 28px; }
+.hint { color: #555; }
+label { display: block; margin: 10px 0; }
+input, select { font-size: 16px; padding: 8px; width: 100%; box-sizing: border-box; }
+button { font-size: 18px; padding: 12px 18px; margin: 4px 4px 4px 0; min-height: 48px; cursor: pointer; }
+.card { border: 2px solid #999; padding: 12px; margin: 12px 0; }
+.card .title { font-size: 18px; font-weight: bold; }
+.card .row { display: flex; gap: 8px; margin: 8px 0; }
+.card .row input { flex: 1; }
+.card a { word-break: break-all; }
+#message { color: #a00; font-weight: bold; }
