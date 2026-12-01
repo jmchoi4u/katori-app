@@ -117,11 +117,21 @@ export function formatMoment(time, now, timeZone = SEOUL) {
   return day === '오늘' ? clock : `${day} ${clock}`;
 }
 
+// 시간 모름 예약: 직원 앱은 그날 한국 0시 0분 0초 정각(밀리초도 0)으로 저장한다.
+// 한국은 일광 절약 시간이 없어 늘 +9시간이라, 화면 시간대와 상관없이 이 규칙으로 본다.
+const KST_OFFSET = 9 * HOUR;
+export function isTimeUnknown(time) {
+  const at = time ? Date.parse(time) : NaN;
+  return Number.isFinite(at) && (at + KST_OFFSET) % DAY === 0;
+}
+
 // 예약 시각: "오늘 오전 11시" / "내일 오후 2시 30분" / "11월 30일(월) 오전 11시". 없거나 이상하면 "".
+// 시간 모름이면 날짜만: "오늘" / "12월 3일(목)".
 // 끝나는 시각과 달리 10분 단위로 뭉뚱그리지 않는다(약속한 시각 그대로).
 export function formatAppointment(time, now, timeZone = SEOUL) {
   const at = time ? Date.parse(time) : NaN;
   if (!Number.isFinite(at)) return '';
+  if (isTimeUnknown(time)) return formatDayLabel(at, now, timeZone);
   return `${formatDayLabel(at, now, timeZone)} ${formatSpokenHour(zonedParts(at, timeZone))}`;
 }
 
@@ -298,8 +308,9 @@ export function buildTrackView(track, now, timeZone = SEOUL) {
   if (state === 'booked') {
     headline = '예약됐어요';
     etaWhen = formatAppointment(track.scheduledAt, now, timeZone);
-    etaLabel = etaWhen ? '예약 시각' : '';
-    etaLeft = '시간에 맞춰 오시면 돼요';
+    const timeUnknown = isTimeUnknown(track.scheduledAt);
+    etaLabel = !etaWhen ? '' : timeUnknown ? '예약 날짜' : '예약 시각';
+    etaLeft = timeUnknown ? '오시는 시간은 가게에서 연락드려요' : '시간에 맞춰 오시면 돼요';
   }
   if (state === 'canceled') {
     headline = '예약이 취소됐어요';

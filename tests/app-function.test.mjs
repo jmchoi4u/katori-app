@@ -6,7 +6,7 @@ import { configFromEnv } from "../netlify/lib/handler.mjs";
 import { makeToken } from "../netlify/lib/token.mjs";
 
 // 함수 파일은 불러올 때 환경 변수를 읽으므로, 먼저 가짜 값을 넣고 불러온다
-process.env.APP_SHOP_PHONE_MOKGAM = "031-000-0000"; // 견본 건은 목감점
+process.env.APP_SHOP_PHONE_MOKGAM = "031-000-0000"; // 견본 건은 정비소(id mokgam, 이름 금이점)
 process.env.APP_ALLOWED_ORIGINS = "capacitor://localhost";
 // 내 컴퓨터에 Supabase 값이 들어 있어도 테스트가 진짜 Supabase로 요청을 보내지 않게 지운다(→ 빈 메모리 저장소)
 delete process.env.SUPABASE_URL;

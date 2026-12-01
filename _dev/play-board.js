@@ -11,7 +11,7 @@ import {
 import { formatPhone, guessClasses } from "/_dev/lib/board-line.mjs";
 
 const $ = (id) => document.getElementById(id);
-const SHOP_NAMES = { geumi: "금이점", mokgam: "목감점" };
+const SHOP_NAMES = { geumi: "목감점", mokgam: "금이점" };
 const EXAMPLE_LINES = ["10:00 X6 세차 랩핑", "11:00 카니발 레벨2 13", "12:30 G90", "2:00 7시리즈 공", "5:30 니로 010-0000-0000"];
 const TAG_CHIPS = [["factory", "공장차"], ["staff", "직원차"], ["as", "AS"], ["free", "서비스"], ["cash", "현금"]];
 const CAR_CHIPS_SHOWN = 8;

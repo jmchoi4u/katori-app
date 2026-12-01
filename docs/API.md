@@ -60,7 +60,7 @@ Netlify 함수 (netlify/functions/app.mjs → netlify/lib/handler.mjs)
   "ok": true,
   "track": {
     "sample": false,
-    "shop": { "id": "mokgam", "name": "목감점", "does": "사고수리·보험수리·정비", "phone": "031-000-0000" },
+    "shop": { "id": "mokgam", "name": "금이점", "does": "사고수리·보험수리·정비", "phone": "031-000-0000" },
     "kind": "repair",
     "kindName": "사고수리·정비",
     "car": "BMW 520i",
@@ -205,7 +205,7 @@ Netlify 함수 (netlify/functions/app.mjs → netlify/lib/handler.mjs)
 
 ## 5. 로컬 연습용 (운영에 없음)
 
-- `npm start` → `http://127.0.0.1:8795`. 메모리 저장소에 연습 건을 넣고 시작한다: 옛 화면용 4건(어제 들어온 차 → 칠판에선 "어제부터 있는 차") + 오늘 칠판 줄 6개(금이점 — 세차장: 예약 2·작업 중 1·다 됨 1·취소 1·공장차 1, 번호는 `01000000000`만).
+- `npm start` → `http://127.0.0.1:8795`. 메모리 저장소에 연습 건을 넣고 시작한다: 옛 화면용 4건(어제 들어온 차 → 칠판에선 "어제부터 있는 차") + 오늘 칠판 줄 6개(목감점 — 세차장: 예약 2·작업 중 1·다 됨 1·취소 1·공장차 1, 번호는 `01000000000`만).
 - `http://127.0.0.1:8795/_dev/play` = 시험장: 왼쪽 직원 폰(탭 "오늘 칠판" 기본 / "지금 맡은 차" 옛 목록) + 오른쪽 손님 폰과 "손님에게 가는 카톡" 미리보기. **카톡·문자는 절대 안 나간다**(미리보기 글만).
 - `http://127.0.0.1:8795/_dev/desk` = 옛 직원 흉내 화면(그대로 둠).
 - 두 화면이 쓰는 주소는 `POST /_dev/api`이고 로컬 서버에만 있다. `public/`에도 `netlify/functions/`에도 없다. 규칙은 전부 `netlify/lib/`의 순수 함수와 `_dev/play-rules.mjs`.

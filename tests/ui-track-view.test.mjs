@@ -28,7 +28,7 @@ const TOKEN = 'Abcdefghij_klmnopqrst-uvwxyz0123456789ABCDE'; // 43글자
 function sampleTrack(overrides = {}) {
   return {
     sample: false,
-    shop: { id: 'geumi', name: '금이점', does: '사고수리·보험수리·정비', phone: '031-000-0000' },
+    shop: { id: 'mokgam', name: '금이점', does: '사고수리·보험수리·정비', phone: '031-000-0000' },
     kind: 'repair',
     kindName: '사고수리·정비',
     car: 'BMW 520i',
@@ -315,6 +315,23 @@ test('예약 상태면 큰 줄 "예약됐어요"와 예약 시각, 예약이 지
   assert.equal(view.steps[1].status, 'todo');
   assert.equal(view.percent, 0);
   assert.equal(view.hasDelay, false);
+});
+
+test('시간 모름 예약(한국 0시 정각)은 날짜만 보여 준다: "오늘" / "12월 3일(목)"', () => {
+  // 준비: 한국 11월 28일 0시 = UTC 27일 15시, 한국 12월 3일 0시 = UTC 2일 15시
+  const today = '2026-11-27T15:00:00.000Z';
+  const later = '2026-12-02T15:00:00.000Z';
+  // 실행·확인
+  assert.equal(formatAppointment(today, NOW, SEOUL), '오늘');
+  assert.equal(formatAppointment(later, NOW, SEOUL), '12월 3일(목)');
+  assert.equal(formatAppointment('2026-12-02T15:00:01.000Z', NOW, SEOUL), '12월 3일(목) 오전 12시');
+});
+
+test('시간 모름 예약이면 날짜만 쓰고 아래 줄은 "오시는 시간은 가게에서 연락드려요"', () => {
+  const view = buildTrackView(bookedTrack({ scheduledAt: '2026-12-02T15:00:00.000Z' }), NOW, SEOUL);
+  assert.equal(view.etaLabel, '예약 날짜');
+  assert.equal(view.etaWhen, '12월 3일(목)');
+  assert.equal(view.etaLeft, '오시는 시간은 가게에서 연락드려요');
 });
 
 test('예약 시각이 없으면 예약 시각 줄은 비운다', () => {

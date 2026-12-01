@@ -75,17 +75,28 @@ export function customerCell(value) {
   return chars.length > CUSTOMER_VAR_MAX ? `${chars.slice(0, CUSTOMER_VAR_MAX - 1).join("")}…` : text;
 }
 
-// ISO 시각 → "11월 30일(월) 오전 11시" / "11월 30일(월) 오후 2시 30분" (한국 시간). 잘못된 값이면 ""
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/* 직원 앱은 "시간 모름" 예약을 그날 한국 0시 0분 0초 정각(밀리초도 0)으로 저장한다.
+ * ms = Date.parse 결과(유한한 수). */
+function isTimeUnknownMs(ms) {
+  return (ms + KST_OFFSET_MS) % DAY_MS === 0;
+}
+
+/* ISO 시각 → "11월 30일(월) 오전 11시" / "11월 30일(월) 오후 2시 30분" (한국 시간).
+ * 시간 모름(한국 0시 정각)이면 날짜만 "11월 25일(수)". 잘못된 값이면 "" */
 export function customerDateText(isoText) {
   const ms = Date.parse(isoText ?? "");
   if (!Number.isFinite(ms)) return "";
   const d = new Date(ms + KST_OFFSET_MS);
+  const date = `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${WEEKDAYS[d.getUTCDay()]})`;
+  if (isTimeUnknownMs(ms)) return date;
   const hour = d.getUTCHours();
   const minute = d.getUTCMinutes();
   const half = hour < 12 ? "오전" : "오후";
   const hour12 = hour % 12 === 0 ? 12 : hour % 12;
   const time = minute === 0 ? `${half} ${hour12}시` : `${half} ${hour12}시 ${minute}분`;
-  return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${WEEKDAYS[d.getUTCDay()]}) ${time}`;
+  return `${date} ${time}`;
 }
 
 /* publicView 결과 → { "#{지점}": "금이점", … } (그 종류 문구에 있는 변수만).

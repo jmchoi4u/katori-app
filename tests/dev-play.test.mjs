@@ -174,7 +174,7 @@ test("가격표(priceFromList): 연습 표로 합계, 차급이 빠지거나 칸
   assert.deepEqual(priceFromList(list, [], {}), { ok: true, items: [], total: 0 });
 });
 
-test("연습 가격표(세차 레벨)는 세차장인 금이점에만 있다", () => {
+test("연습 가격표(세차 레벨)는 세차장인 목감점에만 있다", () => {
   assert.deepEqual(Object.keys(PRACTICE_PRICE_LIST.shops), ["geumi"]);
   assert.ok(PRACTICE_PRICE_LIST.shops.geumi.main.some((item) => item.id === "lv2"));
 });

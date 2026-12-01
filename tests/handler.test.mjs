@@ -69,7 +69,7 @@ test("견본 토큰은 저장소 없이 200, sample: true", async () => {
   assert.equal(res.body.track.steps.length, 6);
 });
 
-test("견본 건은 사고수리 건이라 정비소인 목감점으로 보인다", async () => {
+test("견본 건은 사고수리 건이라 정비소인 금이점으로 보인다", async () => {
   const app = makeApp();
   const res = await app.call({ op: "track_get", token: "sample" });
   assert.equal(res.body.track.shop.id, "mokgam");

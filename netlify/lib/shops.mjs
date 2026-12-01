@@ -3,8 +3,8 @@
  * shopInfo(id, phones)의 phones, shopMapUrl(id, maps)의 maps로 넘겨준다(netlify/functions/app.mjs 참고). */
 
 export const SHOPS = {
-  geumi: { name: "금이점", does: "세차·디테일링·랩핑" },
-  mokgam: { name: "목감점", does: "사고수리·보험수리·정비" },
+  geumi: { name: "목감점", does: "세차·디테일링·랩핑" },
+  mokgam: { name: "금이점", does: "사고수리·보험수리·정비" },
 };
 
 export const MAP_URL_MAX = 500; // 지도 주소 글자 수 한도(이상하게 긴 값은 버린다)

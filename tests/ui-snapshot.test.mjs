@@ -39,7 +39,7 @@ const token = (n) => 'T'.repeat(41) + String(n).padStart(2, '0');
 function track(extra = {}) {
   return {
     sample: false,
-    shop: { id: 'geumi', name: '금이점', does: '사고수리', phone: '031-000-0000' },
+    shop: { id: 'mokgam', name: '금이점', does: '사고수리', phone: '031-000-0000' },
     kind: 'repair',
     kindName: '사고수리·정비',
     car: '현대 쏘나타',

@@ -32,7 +32,7 @@ const AT_11 = "2026-11-30T02:00:00.000Z";
 
 function sampleView(extra = {}) {
   return {
-    shop: { id: "geumi", name: "금이점", does: "사고수리", phone: "010-0000-0000" },
+    shop: { id: "mokgam", name: "금이점", does: "사고수리", phone: "010-0000-0000" },
     kind: "repair",
     car: "현대 쏘나타",
     state: "booked",
@@ -69,10 +69,23 @@ test("일시 글은 한국 시간 '11월 30일(월) 오전 11시' 꼴이다", ()
   assert.equal(customerDateText(AT_11), "11월 30일(월) 오전 11시");
   assert.equal(customerDateText("2026-11-30T05:30:00.000Z"), "11월 30일(월) 오후 2시 30분");
   assert.equal(customerDateText("2026-11-30T03:00:00.000Z"), "11월 30일(월) 오후 12시");
-  // UTC로는 11월 30일 15시지만 한국은 12월 1일(화) 0시
-  assert.equal(customerDateText("2026-11-30T15:00:00.000Z"), "12월 1일(화) 오전 12시");
+  // UTC로는 11월 30일 15시 30분이지만 한국은 12월 1일(화) 0시 30분
+  assert.equal(customerDateText("2026-11-30T15:30:00.000Z"), "12월 1일(화) 오전 12시 30분");
   assert.equal(customerDateText(null), "");
   assert.equal(customerDateText("엉터리"), "");
+});
+
+test("한국 시간 0시 0분 0초 정각 예약은 시간 모름이라 날짜만 쓴다", () => {
+  // 준비: 직원 앱은 "시간 모름" 예약을 그날 한국 0시 정각(UTC 전날 15시)으로 저장한다
+  const timeUnknown = "2026-11-24T15:00:00.000Z"; // 한국 11월 25일(수) 0시
+  // 실행·확인
+  assert.equal(customerDateText(timeUnknown), "11월 25일(수)");
+  assert.equal(customerValues("cust_booked", { ...sampleView(), scheduledAt: timeUnknown })["#{일시}"], "11월 25일(수)");
+});
+
+test("한국 0시라도 초나 밀리초가 있으면 시간 모름이 아니라 시각까지 쓴다", () => {
+  assert.equal(customerDateText("2026-11-24T15:00:01.000Z"), "11월 25일(수) 오전 12시");
+  assert.equal(customerDateText("2026-11-24T15:00:00.001Z"), "11월 25일(수) 오전 12시");
 });
 
 test("변수 값은 publicView 모양에서 만들고 문구에 있는 변수만 돌려준다", () => {

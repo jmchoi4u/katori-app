@@ -226,7 +226,7 @@ test("줄에 섞인 번호는 풀이가 빼내고, 예약 카톡 미리보기가
   assert.equal(made.item.phoneTail, "0000");
   assert.equal(made.customer.kind, "cust_booked");
   assert.equal(made.customer.will, "preview");
-  assert.match(made.customer.preview.text, /^\[카토리\] 예약 안내\n금이점에 예약이 잡혔어요\n예약 시각: 11월 28일\(토\) 오전 11시\n차: 카니발/);
+  assert.match(made.customer.preview.text, /^\[카토리\] 예약 안내\n목감점에 예약이 잡혔어요\n예약 시각: 11월 28일\(토\) 오전 11시\n차: 카니발/);
   assert.doesNotMatch(JSON.stringify(made), /01000000000|010-0000-0000/);
 });
 
