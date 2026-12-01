@@ -57,7 +57,7 @@ const PRACTICE_SHOP_LIST = Object.freeze({
   ],
   staffCanEditPrice: true,
 });
-// 세차 레벨 가격표라 세차장인 금이점에만 둔다(목감점은 정비소 — 2026-11-30 대표 정정).
+// 세차 레벨 가격표라 세차장인 목감점에만 둔다(금이점은 정비소 — 2026-12-01 대표 재정정).
 export const PRACTICE_PRICE_LIST = { shops: { geumi: PRACTICE_SHOP_LIST } };
 
 // create가 newTrack에 넘기는 칸(그 밖의 칸은 버린다)
@@ -305,7 +305,7 @@ export async function seedPractice(devApi, now) {
   return made;
 }
 
-/* 오늘 칠판 연습 줄 6개(금이점 — 세차장): 예약 2, 작업 중 1, 다 됨 1, 취소 1, 공장차 1(7-4).
+/* 오늘 칠판 연습 줄 6개(목감점 — 세차장): 예약 2, 작업 중 1, 다 됨 1, 취소 1, 공장차 1(7-4).
  * 칠판에 쓰던 한 줄을 풀이(parse) → 만들기(create)로 넣는다 — 직원이 넣는 길과 같다. 번호는 01000000000만. */
 export const BOARD_SEED = [
   { line: "10:00 X6 세차 3", moves: 3 },

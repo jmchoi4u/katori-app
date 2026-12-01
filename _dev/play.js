@@ -7,7 +7,7 @@ import { DELAY_CHOICES, canGoBack, etaChoices, mainAction, smsText, statusPill }
 import { startBoard } from "/_dev/play-board.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { items: [], selectedId: null, kind: "repair", shop: "mokgam" }; // 사고수리 기본 → 정비소 목감점
+const state = { items: [], selectedId: null, kind: "repair", shop: "mokgam" }; // 사고수리 기본 → 정비소 금이점
 
 /* ───── 서버 부르기 ───── */
 

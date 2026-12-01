@@ -146,7 +146,7 @@ test("손님용 보기: 지금 단계까지만 doneAt이 있다", () => {
   assert.equal(view.currentIndex, 2);
   assert.equal(view.state, "working");
   assert.deepEqual(view.steps.map((step) => step.doneAt !== null), [true, true, true, false, false, false]);
-  assert.deepEqual(view.shop, { id: "geumi", name: "금이점", does: "세차·디테일링·랩핑", phone: "031-000-0000" });
+  assert.deepEqual(view.shop, { id: "geumi", name: "목감점", does: "세차·디테일링·랩핑", phone: "031-000-0000" });
   assert.equal(view.sample, false);
   assert.equal(view.plateTail, "3456");
 });

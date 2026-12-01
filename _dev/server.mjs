@@ -174,7 +174,7 @@ const server = createServer((req, res) => {
 });
 
 const practice = await seedPractice(devApi, Date.now());
-const boardRows = await seedBoard(devApi, "geumi"); // 오늘 칠판 연습 줄 6개(금이점 — 세차장)
+const boardRows = await seedBoard(devApi, "geumi"); // 오늘 칠판 연습 줄 6개(목감점 — 세차장)
 
 server.listen(PORT, HOST, () => {
   console.log(`카토리 손님 앱 개발 서버: http://${HOST}:${PORT}`);
@@ -184,5 +184,5 @@ server.listen(PORT, HOST, () => {
   if (API_DELAY_MS > 0) console.log(`/api/app 답을 ${API_DELAY_MS}ms 늦게 줍니다(DEV_API_DELAY_MS)`);
   console.log("연습 건:");
   for (const item of practice) console.log(`  ${item.car.padEnd(8)} ${item.link}`);
-  console.log(`오늘 칠판 연습 줄 ${boardRows.length}개(금이점): ${boardRows.map((row) => row.car).join(", ")}`);
+  console.log(`오늘 칠판 연습 줄 ${boardRows.length}개(목감점): ${boardRows.map((row) => row.car).join(", ")}`);
 });

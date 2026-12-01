@@ -91,7 +91,7 @@ export function sampleRow(now) {
   const base = Math.floor(now / HOUR_MS) * HOUR_MS;
   const at = (minutesAgo) => new Date(base - minutesAgo * MIN_MS).toISOString();
   return {
-    shop: "mokgam", // 사고수리 건 → 정비소 목감점
+    shop: "mokgam", // 사고수리 건 → 정비소 금이점
     kind: "repair",
     car: "현대 아반떼",
     plate: "00가0000",
