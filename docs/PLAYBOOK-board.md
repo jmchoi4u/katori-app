@@ -530,6 +530,7 @@ customer: { kind: "started", will: "send" | "send_sms" | "no_phone" | "no_templa
 | `cust_canceled` | 예약 취소 안내 / #{지점} #{일시} 예약이 취소됐어요 / 다시 예약하시려면 가게로 연락해 주세요 | 예약 확인하기 → 같은 주소 |
 | `cust_restored` | 예약 확정 안내 / 취소됐던 #{지점} #{일시} 예약이 다시 잡혔어요 / 차: #{차종} | 예약 확인하기 → 같은 주소 |
 | `cust_picked` | 감사합니다 😊 / 소중한 #{차종} 차주님! 카토리에 믿고 맡겨 주셔서 진심으로 감사드립니다 🙏 / 오늘도 정말 좋은 하루 되세요 ☀️ / 짧은 리뷰를 남겨 주시면 저희에게 큰 힘이 됩니다 💛 / 아래 버튼에서 남겨 주실 수 있어요 | 리뷰 남기기 → 같은 주소(찾아간 뒤 화면에 리뷰 버튼) |
+| `cust_remind` | 내일 예약 안내 / 내일 #{지점} 예약을 알려 드려요 / 예약 시각: #{일시} / 차: #{차종} / 내일 뵙기를 기다리고 있을게요 😊 / 혹시 시간이 어려우시면 편하게 연락 주세요 / 시간 바꾸기도 쉽게 도와드려요 | 예약 확인하기 → 같은 주소. 예약 전날 18시에 직원 앱 15분 작업이 보냄(당일·저녁에 넣은 예약은 뺌, 직원 앱 API 0-89). 노쇼를 줄이되 손님을 재촉하지 않는 말투 |
 
 - `#{일시}` 꼴: "11월 30일(월) 오전 11시". `#{사유}`는 직원이 적은 늦어짐 글(이미 손님 화면에 보이는 글, 40자에서 자름).
 - 대표가 할 일: 이 14개(【2판】 `team_goal` 포함)를 솔라피에 등록·검수 요청 → 받은 템플릿 ID를 Netlify 환경 변수 `STAFF_ALIMTALK_TEMPLATES`에 더하기. 코드와 병렬로 진행 가능. 글자 하나까지 같아야 해서, 등록할 때는 이 표가 아니라 **B4·A5가 만든 코드에서 뽑은 문서**(`node _dev/make-alimtalk-doc.mjs`)를 복사해.
@@ -719,7 +720,7 @@ E 물결(취소·되돌리기·오전/오후)은 따로 없어. 다시 만드는
 | 항목 | 내용 |
 |---|---|
 | 파일 | 새 `netlify/lib/customer-msgs.mjs`, 새 `tests/customer-msgs.test.mjs` |
-| 내용 | `CUSTOMER_KINDS`(7개: 키·이름·줄 배열·버튼 이름), `CUSTOMER_BRAND = "[카토리] "`, `customerTemplateText(kind)`, `customerValues(kind, publicView결과, { reason })` → 변수 값, `renderCustomerText(kind, values)`, `customerButtonUrl(appUrl)` → `<appUrl>/t/?k=#{토큰}`, `customerTemplateMarkdown(appUrl)`(검수 제출용 표). import는 0개 |
+| 내용 | `CUSTOMER_KINDS`(8개: 키·이름·줄 배열·버튼 이름 — 8번째 `cust_remind` 전날 확인), `CUSTOMER_BRAND = "[카토리] "`, `customerTemplateText(kind)`, `customerValues(kind, publicView결과, { reason })` → 변수 값, `renderCustomerText(kind, values)`, `customerButtonUrl(appUrl)` → `<appUrl>/t/?k=#{토큰}`, `customerTemplateMarkdown(appUrl)`(검수 제출용 표). import는 0개 |
 | 통과 조건 | 6-5 손님 표와 글자가 같다. 변수 값은 `publicView` 결과에서만 만든다(줄 원본을 안 받음 → 금액·번호가 들어갈 길이 없음). 금지어 없음. 긴 숫자 없음. 변수 한 칸 40자에서 자름 |
 | 하지 말 것 | 보내는 코드(fetch) 넣기. 금액·직원 이름·번호 변수 만들기 |
 
