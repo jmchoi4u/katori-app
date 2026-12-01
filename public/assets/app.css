@@ -529,6 +529,19 @@ button { font: inherit; color: inherit; }
 }
 .dock-row .btn { flex: 1 1 8em; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 .dock-row .btn-primary { flex-grow: 1.5; } /* 전화가 주 버튼: 둘이 나란할 때 더 넓게, 글이 한 줄에 들게 */
+.dock-addr {
+    max-width: 520px;
+    margin: 0 auto 8px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+.has-dock.has-addr .app { padding-bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+
+/* ── 찾아간 뒤 감사 인사 ─────────────────────── */
+
+.thanks-text { color: var(--text); }
+.btn-big { min-height: 56px; font-size: 1.0625rem; font-weight: 700; }
 
 /* ── 가게 이용 안내 · 입금 계좌 카드 ─────────────── */
 

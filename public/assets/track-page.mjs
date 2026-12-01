@@ -257,7 +257,10 @@ function renderTrack(before) {
   const map = $('map');
   map.hidden = !view.mapUrl;
   if (view.mapUrl) map.href = view.mapUrl;
-  $('dock').hidden = !view.tel && !view.mapUrl;
+  setText('addr', view.address); // 가게 주소는 글자 그대로(textContent)
+  document.body.classList.toggle('has-addr', Boolean(view.address));
+  $('dock').hidden = !view.tel && !view.mapUrl && !view.address;
+  renderThanks(view);
 
   document.title = `${view.car} 진행 상황 | 카토리`;
   showView('track');
@@ -336,6 +339,15 @@ async function copyAccount() {
     copied = false;
   }
   setText('pay-copy-note', copied ? '계좌번호를 복사했어요' : '복사가 안 됐어요. 계좌번호를 길게 눌러 복사해 주세요');
+}
+
+// 찾아간 뒤 감사 인사 카드. 리뷰 주소가 있을 때만 리뷰 부탁 글과 큰 버튼을 보인다.
+function renderThanks(view) {
+  $('thanks').hidden = !view.thanks;
+  const review = $('review');
+  review.hidden = !view.reviewUrl;
+  $('thanks-ask').hidden = !view.reviewUrl;
+  if (view.reviewUrl) review.href = view.reviewUrl;
 }
 
 function renderHistory(rows) {
