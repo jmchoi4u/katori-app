@@ -42,6 +42,9 @@ DEV_API_DELAY_MS=1500 npm start   # /api/app 답을 1.5초 늦게(느린 인터�
 | 환경 변수 | 뜻 |
 |---|---|
 | `APP_SHOP_PHONE_GEUMI`, `APP_SHOP_PHONE_MOKGAM` | 가게 대표 번호(없으면 화면이 전화 버튼을 숨김) |
+| `APP_SHOP_MAP_GEUMI`, `APP_SHOP_MAP_MOKGAM` | 오시는 길 지도 주소(https만, 없으면 아래 가게 주소로 만들고, 그것도 없으면 버튼을 숨김) |
+| `APP_SHOP_ADDR_GEUMI`, `APP_SHOP_ADDR_MOKGAM` | 가게 주소 글(예: `경기 시흥시 예시로 1`, 100자까지). 예약 화면 오시는 길 버튼 위에 보임 |
+| `APP_SHOP_REVIEW_GEUMI`, `APP_SHOP_REVIEW_MOKGAM` | 리뷰 남기는 곳 주소(https만). 찾아간 뒤 화면에 "리뷰 남기기" 버튼. 없으면 감사 인사만 |
 | `APP_ALLOWED_ORIGINS` | 같은 출처 말고 더 허용할 출처, 쉼표로 나눔(3단계 앱 껍데기용) |
 
 ## 2단계: Supabase 붙이기

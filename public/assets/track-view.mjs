@@ -250,6 +250,15 @@ export function safeMapUrl(value) {
   }
 }
 
+// 가게 주소 글: 그냥 글자만(화면은 textContent로 넣는다). 글자가 아니면 "".
+// 길이·빈칸 정리는 서버(shops.mjs shopAddress)가 하고, 여기선 모양만 한 번 더 본다.
+const ADDRESS_MAX = 100;
+function safeAddress(value) {
+  if (typeof value !== 'string') return '';
+  const text = value.replace(/\s+/g, ' ').trim();
+  return text.length > ADDRESS_MAX ? '' : text;
+}
+
 // 가게 이용 안내 카드: { text, doorCode } 또는 null(카드 없음)
 function guideCard(track, state) {
   if (!GUIDE_STATES.includes(state)) return null;
@@ -355,6 +364,11 @@ export function buildTrackView(track, now, timeZone = SEOUL) {
     tel: telHref(shop.phone),
     // 오시는 길 버튼은 예약 화면에서만(차를 가져와야 할 때), 주소가 설정돼 있을 때만
     mapUrl: state === 'booked' ? safeMapUrl(shop.mapUrl) : '',
+    // 가게 주소 글도 오시는 길 버튼과 같이(예약 화면에서만)
+    address: state === 'booked' ? safeAddress(shop.address) : '',
+    // 찾아간 뒤에만 감사 인사 카드. 리뷰 주소(https)가 있으면 큰 "리뷰 남기기" 버튼도
+    thanks: state === 'closed',
+    reviewUrl: state === 'closed' ? safeMapUrl(shop.reviewUrl) : '',
     guide: guideCard(track, state),
     pay: payCard(track, state),
     currentId: String(track.current || ''),

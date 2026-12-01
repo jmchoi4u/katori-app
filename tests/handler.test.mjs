@@ -299,3 +299,47 @@ test("configFromEnv: APP_SHOP_MAP_GEUMI·APP_SHOP_MAP_MOKGAM을 읽는다", () =
   assert.deepEqual(config.shopMaps, { geumi: "https://map.example.test/a", mokgam: "https://map.example.test/b" });
   assert.deepEqual(configFromEnv({}).shopMaps, { geumi: "", mokgam: "" });
 });
+
+/* ───────── 가게 주소(address)·리뷰 주소(reviewUrl) ───────── */
+
+function appWithShopConfig(extra) {
+  const handle = createHandler({ store: createMemoryStore({ now: () => T0 }), now: () => T0, config: { shopPhones: TEST_PHONES, ...extra } });
+  return async (body) => {
+    const response = await handle(new Request(API_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), { ip: "203.0.113.9" });
+    return response.json();
+  };
+}
+
+test("가게 주소가 설정돼 있으면 track.shop.address로 나가고, 지도 주소가 없으면 그 주소로 지도 링크를 만든다", async () => {
+  const call = appWithShopConfig({ shopAddrs: { mokgam: " 경기 시흥시 예시로 1 " } });
+  const body = await call({ op: "track_get", token: "sample" });
+  assert.equal(body.track.shop.address, "경기 시흥시 예시로 1");
+  assert.equal(body.track.shop.mapUrl, `https://map.naver.com/p/search/${encodeURIComponent("경기 시흥시 예시로 1")}`);
+});
+
+test("가게 주소가 없으면 address 칸 자체가 없다", async () => {
+  for (const shopAddrs of [undefined, {}, { mokgam: "" }, { geumi: "경기 시흥시 예시로 1" }]) {
+    const body = await appWithShopConfig({ shopAddrs })({ op: "track_get", token: "sample" });
+    assert.equal(Object.hasOwn(body.track.shop, "address"), false, JSON.stringify(shopAddrs));
+  }
+});
+
+test("리뷰 주소가 https면 track.shop.reviewUrl로 나가고, 아니면 칸 자체가 없다", async () => {
+  const ok = await appWithShopConfig({ shopReviews: { mokgam: "https://review.example.test/m" } })({ op: "track_get", token: "sample" });
+  assert.equal(ok.track.shop.reviewUrl, "https://review.example.test/m");
+  for (const shopReviews of [undefined, {}, { mokgam: "http://review.example.test/" }, { mokgam: "javascript:alert(1)" }]) {
+    const body = await appWithShopConfig({ shopReviews })({ op: "track_get", token: "sample" });
+    assert.equal(Object.hasOwn(body.track.shop, "reviewUrl"), false, JSON.stringify(shopReviews));
+  }
+});
+
+test("configFromEnv: APP_SHOP_ADDR_*·APP_SHOP_REVIEW_*를 읽는다", () => {
+  const config = configFromEnv({
+    APP_SHOP_ADDR_GEUMI: "경기 시흥시 예시로 1", APP_SHOP_ADDR_MOKGAM: "경기 시흥시 예시로 2",
+    APP_SHOP_REVIEW_GEUMI: "https://review.example.test/g", APP_SHOP_REVIEW_MOKGAM: "https://review.example.test/m",
+  });
+  assert.deepEqual(config.shopAddrs, { geumi: "경기 시흥시 예시로 1", mokgam: "경기 시흥시 예시로 2" });
+  assert.deepEqual(config.shopReviews, { geumi: "https://review.example.test/g", mokgam: "https://review.example.test/m" });
+  assert.deepEqual(configFromEnv({}).shopAddrs, { geumi: "", mokgam: "" });
+  assert.deepEqual(configFromEnv({}).shopReviews, { geumi: "", mokgam: "" });
+});

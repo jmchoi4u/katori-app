@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { hashToken, makeToken } from "../netlify/lib/token.mjs";
 import { publicView } from "../netlify/lib/track.mjs";
-import { shopMapUrl } from "../netlify/lib/shops.mjs";
+import { ADDRESS_MAX, shopAddress, shopMapUrl, shopReviewUrl } from "../netlify/lib/shops.mjs";
 import { T0, makeApp } from "./helpers.mjs";
 
 const PLATE = "88허4567"; // 앞부분 "88허"가 새면 안 된다
@@ -187,4 +187,46 @@ test("shopMapUrl: https 주소만, 없거나 이상하면 빈 글자", () => {
 test("publicView의 가게 정보는 그대로(오시는 길은 handler가 설정 있을 때만 붙인다)", () => {
   const view = publicView(leakyRow(makeToken()), { geumi: "031-000-0000" });
   assert.equal(Object.hasOwn(view.shop, "mapUrl"), false);
+});
+
+/* ───────── 가게 주소·리뷰 주소 — shops.mjs ───────── */
+
+test("shopAddress: 앞뒤 빈칸을 떼고 줄바꿈·겹친 빈칸을 한 칸으로 만든 글자만 돌려준다", () => {
+  assert.equal(shopAddress("geumi", { geumi: "  경기 시흥시   예시로 1\n2층 " }), "경기 시흥시 예시로 1 2층");
+  assert.equal(shopAddress("mokgam", { geumi: "경기 시흥시 예시로 1" }), "");
+  assert.equal(shopAddress("geumi"), "");
+});
+
+test("shopAddress: 글자가 아니거나 비었거나 한도보다 길면 빈 글자", () => {
+  for (const bad of [123, null, undefined, "", "   ", "가".repeat(ADDRESS_MAX + 1)]) {
+    assert.equal(shopAddress("geumi", { geumi: bad }), "", String(bad));
+  }
+  assert.equal(shopAddress("geumi", { geumi: "가".repeat(ADDRESS_MAX) }).length, ADDRESS_MAX);
+});
+
+test("shopMapUrl: 지도 주소가 없고 가게 주소만 있으면 네이버 지도 검색 링크를 만든다", () => {
+  const address = "경기 시흥시 예시로 1";
+  const expected = `https://map.naver.com/p/search/${encodeURIComponent(address)}`;
+  assert.equal(shopMapUrl("geumi", {}, { geumi: address }), expected);
+  assert.equal(shopMapUrl("geumi", { geumi: "http://map.example.test/" }, { geumi: address }), expected, "지도 주소가 잘못되면 주소로 만든다");
+});
+
+test("shopMapUrl: 지도 주소가 https로 설정돼 있으면 가게 주소보다 지도 주소가 먼저다", () => {
+  assert.equal(shopMapUrl("geumi", { geumi: "https://map.example.test/x" }, { geumi: "경기 시흥시 예시로 1" }), "https://map.example.test/x");
+  assert.equal(shopMapUrl("mokgam", {}, { geumi: "경기 시흥시 예시로 1" }), "", "다른 가게 주소는 안 쓴다");
+});
+
+test("shopReviewUrl: 지도 주소와 같은 규칙(https만, 한도 안)으로만 받는다", () => {
+  assert.equal(shopReviewUrl("mokgam", { mokgam: " https://review.example.test/m " }), "https://review.example.test/m");
+  assert.equal(shopReviewUrl("geumi", { mokgam: "https://review.example.test/m" }), "");
+  assert.equal(shopReviewUrl("geumi"), "");
+  for (const bad of ["http://review.example.test/", "javascript:alert(1)", "리뷰", 123, null, `https://review.example.test/${"a".repeat(600)}`]) {
+    assert.equal(shopReviewUrl("geumi", { geumi: bad }), "", String(bad));
+  }
+});
+
+test("publicView는 가게 주소·리뷰 주소를 싣지 않는다(handler가 설정 있을 때만 붙인다)", () => {
+  const view = publicView(leakyRow(makeToken()), { geumi: "031-000-0000" });
+  assert.equal(Object.hasOwn(view.shop, "address"), false);
+  assert.equal(Object.hasOwn(view.shop, "reviewUrl"), false);
 });

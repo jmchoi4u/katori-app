@@ -11,7 +11,7 @@
 import { createHash } from "node:crypto";
 import { SAMPLE_TOKEN, hashToken, looksLikeToken } from "./token.mjs";
 import { isGone, noCustomer, publicView } from "./track.mjs";
-import { shopMapUrl } from "./shops.mjs";
+import { shopAddress, shopMapUrl, shopReviewUrl } from "./shops.mjs";
 
 const MAX_BODY_BYTES = 8 * 1024;
 const RATE_WINDOW_SEC = 60;
@@ -141,9 +141,17 @@ async function trackGet(ctx, body) {
     const row = await findVisibleRow(ctx, token);
     track = publicView(row, ctx.phones);
   }
-  // 오시는 길(https 주소)은 설정돼 있을 때만 붙인다. 없으면 칸 자체가 없다(화면이 버튼을 숨김).
-  const mapUrl = shopMapUrl(track.shop.id, ctx.maps);
-  if (mapUrl) track.shop = { ...track.shop, mapUrl };
+  // 오시는 길(https 주소)·가게 주소·리뷰 주소는 설정돼 있을 때만 붙인다.
+  // 없으면 칸 자체가 없다(화면이 버튼·주소 줄을 숨김). 지도 주소가 없으면 가게 주소로 지도 링크를 만든다.
+  const shopId = track.shop.id;
+  const extra = {
+    mapUrl: shopMapUrl(shopId, ctx.maps, ctx.addrs),
+    address: shopAddress(shopId, ctx.addrs),
+    reviewUrl: shopReviewUrl(shopId, ctx.reviews),
+  };
+  for (const [key, value] of Object.entries(extra)) {
+    if (value) track.shop = { ...track.shop, [key]: value };
+  }
   if (since !== null && since === track.updatedAt) return { unchanged: true };
   return { track };
 }
@@ -153,11 +161,13 @@ export const OPS = { track_get: trackGet };
 
 /* ───────── 입구 ───────── */
 
-/* config = { shopPhones: { geumi, mokgam }, shopMaps: { geumi, mokgam }, allowedOrigins: [...] }
+/* config = { shopPhones, shopMaps, shopAddrs, shopReviews (각각 { geumi, mokgam }), allowedOrigins: [...] }
  * 돌려주는 함수: handle(request, { ip }) → Response */
 export function createHandler({ store, now = Date.now, config = {} }) {
   const phones = config.shopPhones || {};
   const maps = config.shopMaps || {};
+  const addrs = config.shopAddrs || {};
+  const reviews = config.shopReviews || {};
   const allowedOrigins = config.allowedOrigins || [];
 
   async function run(request, ip) {
@@ -171,7 +181,7 @@ export function createHandler({ store, now = Date.now, config = {} }) {
     const isKnownOp = typeof opName === "string" && Object.hasOwn(OPS, opName);
     if (!isKnownOp) fail(400, "bad_request");
 
-    const ctx = { store, now: now(), phones, maps };
+    const ctx = { store, now: now(), phones, maps, addrs, reviews };
     const result = await OPS[opName](ctx, body);
     return reply(200, { ok: true, ...result });
   }
@@ -189,8 +199,9 @@ export function createHandler({ store, now = Date.now, config = {} }) {
   };
 }
 
-/* 환경 변수 → config. 전화번호·지도 주소를 코드에 적지 않으려고 여기서 읽는다.
- * APP_SHOP_MAP_*는 https 주소만 쓴다(아니면 shopMapUrl이 ""로 바꿔 버튼을 숨김).
+/* 환경 변수 → config. 전화번호·지도 주소·가게 주소·리뷰 주소를 코드에 적지 않으려고 여기서 읽는다.
+ * APP_SHOP_MAP_*·APP_SHOP_REVIEW_*는 https 주소만 쓴다(아니면 ""로 바꿔 버튼을 숨김).
+ * APP_SHOP_ADDR_*는 그냥 글자(앞뒤 빈칸을 떼고 100자까지). 지도 주소가 없으면 이걸로 지도 링크를 만든다.
  * APP_ALLOWED_ORIGINS는 쉼표로 나눈 목록(3단계 앱 껍데기용). */
 export function configFromEnv(env) {
   const origins = String(env.APP_ALLOWED_ORIGINS || "")
@@ -205,6 +216,14 @@ export function configFromEnv(env) {
     shopMaps: {
       geumi: env.APP_SHOP_MAP_GEUMI || "",
       mokgam: env.APP_SHOP_MAP_MOKGAM || "",
+    },
+    shopAddrs: {
+      geumi: env.APP_SHOP_ADDR_GEUMI || "",
+      mokgam: env.APP_SHOP_ADDR_MOKGAM || "",
+    },
+    shopReviews: {
+      geumi: env.APP_SHOP_REVIEW_GEUMI || "",
+      mokgam: env.APP_SHOP_REVIEW_MOKGAM || "",
     },
     allowedOrigins: origins,
   };

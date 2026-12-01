@@ -223,3 +223,9 @@ test("시험장 화면 글: 금지어 없음, 인라인 스크립트·스타일 
     assert.doesNotMatch(text, /\.innerHTML\s*=|\.outerHTML\s*=|insertAdjacentHTML\(/, name);
   }
 });
+
+test("시험장: 찾아갔어요를 누르면 손님에게 감사 카톡(cust_picked)이 간다", () => {
+  const steps = ["booked", "in", "work", "ready"];
+  assert.equal(customerKindFor("pickup", { stage: "ready", steps }), "cust_picked");
+  assert.equal(customerKindFor("unpick", { stage: "ready", steps }), null, "되돌리기는 안 보낸다");
+});

@@ -108,7 +108,9 @@ Netlify 함수 (netlify/functions/app.mjs → netlify/lib/handler.mjs)
 | `note` | 가게가 손님에게 남긴 한마디. 없으면 `""` |
 | `plateTail` | 번호판 끝 숫자 4자리만. 번호판이 없으면 `""` |
 | `shop.phone` | 가게 대표 번호. 설정이 없으면 `""`(화면은 전화 버튼을 숨김) |
-| `shop.mapUrl` | 오시는 길(지도) 주소. 환경 변수 `APP_SHOP_MAP_GEUMI`·`APP_SHOP_MAP_MOKGAM`이 **https 주소일 때만** 이 칸이 있다. 없거나 https가 아니면 칸 자체가 없다(화면은 버튼을 숨김). `publicView`가 아니라 handler가 붙인다(`shops.mjs`의 `shopMapUrl`) |
+| `shop.mapUrl` | 오시는 길(지도) 주소. 환경 변수 `APP_SHOP_MAP_GEUMI`·`APP_SHOP_MAP_MOKGAM`이 **https 주소일 때만** 이 칸이 있다. 없거나 https가 아니면 칸 자체가 없다(화면은 버튼을 숨김). `publicView`가 아니라 handler가 붙인다(`shops.mjs`의 `shopMapUrl`). 지도 주소가 없고 가게 주소(`APP_SHOP_ADDR_*`)만 있으면 `https://map.naver.com/p/search/<주소를 encodeURIComponent한 글>`로 만든다 |
+| `shop.address` | 가게 주소(그냥 글자). 환경 변수 `APP_SHOP_ADDR_GEUMI`·`APP_SHOP_ADDR_MOKGAM`이 있을 때만 이 칸이 있다. 줄바꿈·겹친 빈칸은 한 칸으로, 100자를 넘으면 버린다(`shopAddress`). 화면은 예약 화면에서 오시는 길 버튼 위에 textContent로만 보인다 |
+| `shop.reviewUrl` | 리뷰 남기는 곳 주소. 환경 변수 `APP_SHOP_REVIEW_GEUMI`·`APP_SHOP_REVIEW_MOKGAM`이 **https 주소일 때만**(지도 주소와 같은 검사, `shopReviewUrl`). 화면은 찾아간 뒤(`closed`) 감사 인사 카드에 큰 "리뷰 남기기" 버튼으로 보인다(새 창, `rel="noopener noreferrer"`). 없으면 감사 인사만 |
 
 **절대 나가지 않는 칸**: 토큰·토큰 해시, 내부 번호(`id`), 번호판 전체, 금액(`price_won`·`items`), 공장차(`factory`), 레벨, 일(`job`), 손님 전화번호(끝 4자리도), 손님 카톡 기록(`cust_msgs`), 취소 이유, 줄 표시(`tags`), 누가 눌렀나(`acts`), 내부 메모, 직원 번호·이름. `publicView`는 이 칸들을 아예 읽지 않는다. `tests/`가 이걸 지킨다.
 
@@ -201,6 +203,9 @@ Netlify 함수 (netlify/functions/app.mjs → netlify/lib/handler.mjs)
 |---|---|---|
 | 손님앱 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | 진행 건 읽기. 둘 중 하나라도 없으면 견본만 보인다 |
 | 손님앱 | `APP_SHOP_PHONE_GEUMI`, `APP_SHOP_PHONE_MOKGAM`, `APP_ALLOWED_ORIGINS` | 전화 버튼, 앱 껍데기 출처 |
+| 손님앱 | `APP_SHOP_MAP_GEUMI`, `APP_SHOP_MAP_MOKGAM` | 오시는 길 버튼(https 주소만) |
+| 손님앱 | `APP_SHOP_ADDR_GEUMI`, `APP_SHOP_ADDR_MOKGAM` | 가게 주소 글(예: `경기 시흥시 예시로 1`). 지도 주소가 없으면 이걸로 네이버 지도 검색 링크를 만든다 |
+| 손님앱 | `APP_SHOP_REVIEW_GEUMI`, `APP_SHOP_REVIEW_MOKGAM` | 찾아간 뒤 "리뷰 남기기" 버튼(https 주소만). 없으면 감사 인사만 |
 | 직원 앱 | `TRACK_LINK_SECRET`, `TRACK_APP_URL` | 링크 토큰 계산, 손님앱 주소. 없으면 "손님 진행" op는 `503 not_configured` |
 
 ## 5. 로컬 연습용 (운영에 없음)

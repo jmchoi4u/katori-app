@@ -336,6 +336,7 @@ export function actLine(act, stepName = "") {
 export function customerKindFor(what, after) {
   if (what === "cancel") return "cust_canceled";
   if (what === "restore") return "cust_restored";
+  if (what === "pickup") return "cust_picked";
   if (what === "delay") return after.delayNote ? "cust_delayed" : null;
   if (what !== "move") return null;
   if (after.stage === "ready") return "cust_done";

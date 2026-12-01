@@ -430,3 +430,43 @@ test('새 화면 글에 금지어·번호 저장 이야기·금액·레벨이 �
     '책임집니다', '추가 비용 걱정 없이', '사고 걱정 없는', '면책금 0원', '번호를 저장', '번호 저장', '전화번호', '금액', '레벨', '원'];
   for (const word of banned) assert.ok(!text.includes(word), word);
 });
+
+// ── 가게 주소·찾아간 뒤 감사 인사 ──────────────────────
+
+test('가게 주소: 예약 화면에서 오시는 길 버튼과 함께 주소 글을 보여 준다', () => {
+  const shop = { name: '목감점', phone: '031-000-0000', mapUrl: 'https://map.example.test/g', address: '경기 시흥시 예시로 1' };
+  const view = buildTrackView(bookedTrack({ shop }), NOW, SEOUL);
+  assert.equal(view.address, '경기 시흥시 예시로 1');
+  assert.equal(view.mapUrl, 'https://map.example.test/g');
+});
+
+test('가게 주소: 예약 화면이 아니거나 주소가 없으면 빈 글자', () => {
+  const shop = { name: '목감점', phone: '', mapUrl: 'https://map.example.test/g', address: '경기 시흥시 예시로 1' };
+  assert.equal(buildTrackView(sampleTrack({ shop }), NOW, SEOUL).address, '', '진행 중엔 없음');
+  assert.equal(buildTrackView(bookedTrack({ shop: { name: '목감점', phone: '' } }), NOW, SEOUL).address, '');
+  assert.equal(buildTrackView(bookedTrack({ shop: { name: '목감점', address: 123 } }), NOW, SEOUL).address, '');
+});
+
+test('찾아간 뒤(closed)에는 감사 인사를 보이고, 리뷰 주소가 https면 리뷰 버튼 주소도 준다', () => {
+  const shop = { name: '금이점', phone: '', reviewUrl: 'https://review.example.test/m' };
+  const view = buildTrackView(sampleTrack({ shop, state: 'closed', closedAt: '2026-11-28T04:40:00.000Z' }), NOW, SEOUL);
+  assert.equal(view.thanks, true);
+  assert.equal(view.reviewUrl, 'https://review.example.test/m');
+});
+
+test('찾아간 뒤라도 리뷰 주소가 없거나 https가 아니면 감사 인사만 보인다', () => {
+  for (const reviewUrl of [undefined, '', 'http://review.example.test/', 'javascript:alert(1)']) {
+    const view = buildTrackView(sampleTrack({ shop: { name: '금이점', reviewUrl }, state: 'closed' }), NOW, SEOUL);
+    assert.equal(view.thanks, true, String(reviewUrl));
+    assert.equal(view.reviewUrl, '', String(reviewUrl));
+  }
+});
+
+test('찾아가기 전(예약·진행·다 됨·취소)에는 감사 인사와 리뷰 버튼이 없다', () => {
+  const shop = { name: '금이점', reviewUrl: 'https://review.example.test/m' };
+  for (const track of [bookedTrack({ shop }), sampleTrack({ shop }), sampleTrack({ shop, state: 'ready' }), bookedTrack({ shop, state: 'canceled' })]) {
+    const view = buildTrackView(track, NOW, SEOUL);
+    assert.equal(view.thanks, false, track.state);
+    assert.equal(view.reviewUrl, '', track.state);
+  }
+});

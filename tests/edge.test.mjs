@@ -241,3 +241,14 @@ test("오시는 길 환경 변수(APP_SHOP_MAP_*)도 엣지가 읽어 handler로
   const res = await handle(post({ op: "track_get", token: "sample" }), fakeContext());
   assert.equal((await res.json()).track.shop.mapUrl, "https://map.example.test/mokgam");
 });
+
+test("가게 주소·리뷰 주소 환경 변수(APP_SHOP_ADDR_*·APP_SHOP_REVIEW_*)도 엣지가 읽어 handler로 넘긴다", async () => {
+  for (const name of ["APP_SHOP_ADDR_GEUMI", "APP_SHOP_ADDR_MOKGAM", "APP_SHOP_REVIEW_GEUMI", "APP_SHOP_REVIEW_MOKGAM"]) {
+    assert.ok(EDGE_ENV_NAMES.includes(name), name);
+  }
+  const { handle } = realEdge({ APP_SHOP_ADDR_MOKGAM: "경기 시흥시 예시로 1", APP_SHOP_REVIEW_MOKGAM: "https://review.example.test/m" });
+  const res = await handle(post({ op: "track_get", token: "sample" }), fakeContext());
+  const { shop } = (await res.json()).track;
+  assert.equal(shop.address, "경기 시흥시 예시로 1");
+  assert.equal(shop.reviewUrl, "https://review.example.test/m");
+});

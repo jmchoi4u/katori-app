@@ -171,3 +171,14 @@ test('진행 화면에 꼭 있어야 할 접근성 장치', () => {
   assert.match(css, /word-break:\s*keep-all/);
   assert.match(css, /:focus-visible/);
 });
+
+test('진행 화면: 가게 주소 줄·감사 인사 카드·리뷰 버튼 자리가 있고, 처음엔 숨어 있다', () => {
+  const html = read(join(PUBLIC, 't', 'index.html'));
+  assert.match(html, /id="addr"[^>]*hidden/);
+  assert.match(html, /id="thanks"[^>]*hidden/);
+  assert.match(html, /id="review"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*hidden/);
+  assert.match(html, /리뷰 남기기/);
+  const js = read(join(PUBLIC, 'assets', 'track-page.mjs'));
+  assert.match(js, /\$\('addr'\)|setText\('addr'/, '주소는 textContent로 넣는다');
+  assert.match(js, /review\.href = view\.reviewUrl/);
+});
