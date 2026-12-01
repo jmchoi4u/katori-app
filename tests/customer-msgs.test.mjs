@@ -22,6 +22,7 @@ const TABLE = {
   cust_canceled: ["예약 취소 안내 / #{지점} #{일시} 예약이 취소됐어요 / 다시 예약하시려면 가게로 연락해 주세요", "예약 확인하기"],
   cust_restored: ["예약 확정 안내 / 취소됐던 #{지점} #{일시} 예약이 다시 잡혔어요 / 차: #{차종}", "예약 확인하기"],
   cust_picked: ["감사합니다 😊 / 소중한 #{차종} 차주님! 카토리에 믿고 맡겨 주셔서 진심으로 감사드립니다 🙏 / 오늘도 정말 좋은 하루 되세요 ☀️ / 짧은 리뷰를 남겨 주시면 저희에게 큰 힘이 됩니다 💛 / 아래 버튼에서 남겨 주실 수 있어요", "리뷰 남기기"],
+  cust_remind: ["내일 예약 안내 / 내일 #{지점} 예약을 알려 드려요 / 예약 시각: #{일시} / 차: #{차종} / 내일 뵙기를 기다리고 있을게요 😊 / 혹시 시간이 어려우시면 편하게 연락 주세요 / 시간 바꾸기도 쉽게 도와드려요", "예약 확인하기"],
 };
 
 const BANNED = ["최고", "최저가", "가장 싼", "전국에서 가장", "보장", "보상", "무제한", "모든 부담", "부담 ZERO", "책임집니다",
@@ -44,7 +45,7 @@ function sampleView(extra = {}) {
   };
 }
 
-test("손님 종류는 7개이고 6-5 표와 글자까지 같다", () => {
+test("손님 종류는 8개이고 6-5 표와 글자까지 같다", () => {
   assert.deepEqual(Object.keys(CUSTOMER_KINDS), Object.keys(TABLE));
   for (const [kind, [body, button]] of Object.entries(TABLE)) {
     const expected = `[카토리] ${body.split(" / ").join("\n")}`;
@@ -168,7 +169,7 @@ test("문자 글은 알림톡 본문 + 마지막 줄 '버튼 이름: 링크' 이
   assert.ok(!sms.includes("?k="));
 });
 
-test("검수 제출용 마크다운에 7개 종류의 본문·버튼이 글자 그대로 있다", () => {
+test("검수 제출용 마크다운에 8개 종류의 본문·버튼이 글자 그대로 있다", () => {
   const md = customerTemplateMarkdown(APP);
   for (const [kind, spec] of Object.entries(CUSTOMER_KINDS)) {
     assert.ok(md.includes(`### \`${kind}\` — ${spec.name}`), kind);
@@ -205,4 +206,36 @@ test("찾아가심 감사 문자는 LMS 한 통(2000바이트) 안에 넉넉히 
   const values = customerValues("cust_picked", sampleView({ car: long, shop: { name: long } }));
   const sms = renderCustomerSms("cust_picked", values, { appUrl: APP, token: TOKEN });
   assert.ok(Buffer.byteLength(sms, "utf8") < 1000, String(Buffer.byteLength(sms, "utf8")));
+});
+
+/* ── 전날 확인(cust_remind) — 노쇼 줄이기, 손님을 재촉하지 않는 말투 ── */
+
+test("전날 확인(cust_remind)은 이름이 '내일 예약 안내'이고 지점·일시·차종 변수만 쓴다", () => {
+  assert.equal(CUSTOMER_KINDS.cust_remind.name, "내일 예약 안내");
+  assert.deepEqual(customerVariableNames("cust_remind"), ["지점", "일시", "차종"]);
+});
+
+test("전날 확인 문자는 시각·차를 알려 주고 마지막 줄이 '예약 확인하기: 손님 링크'이다", () => {
+  // 준비
+  const values = customerValues("cust_remind", sampleView());
+  // 실행
+  const sms = renderCustomerSms("cust_remind", values, { appUrl: APP, token: TOKEN });
+  // 확인
+  assert.ok(sms.startsWith("[카토리] 내일 예약 안내\n내일 금이점 예약을 알려 드려요\n예약 시각: 11월 30일(월) 오전 11시\n차: 현대 쏘나타"), sms);
+  assert.ok(sms.includes("편하게 연락 주세요"));
+  assert.ok(sms.endsWith(`\n예약 확인하기: ${APP}/t/#${TOKEN}`));
+});
+
+test("전날 확인 글에 손님을 탓하거나 재촉하는 말이 없다", () => {
+  const text = customerTemplateText("cust_remind");
+  for (const word of ["노쇼", "꼭", "반드시", "위약", "불이익", "취소됩니다", "늦지"]) assert.ok(!text.includes(word), word);
+});
+
+test("시간 모름 예약의 전날 확인은 예약 시각 칸에 날짜만 쓴다", () => {
+  // 준비: 한국 11월 25일(수) 0시 정각 = 시간 모름
+  const values = customerValues("cust_remind", sampleView({ scheduledAt: "2026-11-24T15:00:00.000Z" }));
+  // 실행
+  const text = renderCustomerText("cust_remind", values);
+  // 확인
+  assert.ok(text.includes("\n예약 시각: 11월 25일(수)\n"), text);
 });

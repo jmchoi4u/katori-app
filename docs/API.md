@@ -227,7 +227,7 @@ Netlify 함수 (netlify/functions/app.mjs → netlify/lib/handler.mjs)
 | `cancel` · `restore` | `{ id, reason? }` · `{ id }` → `{ item, customer }` | 이유 40자·긴 숫자 막기. 되살리면 이유가 지워짐 |
 | `hide` | `{ id }` → `{ item }` | 넣기 되돌리기(지우지 않고 숨김) |
 | `phone` | `{ id, phone }` → `{ item, offerBooked }` | `""`이면 지움. 공장차·직원차 400 `factory`/`staff` |
-| `msg_preview` | `{ id, kind }` → `{ preview, hasPhone }` | `kind`: `booked`·`started`·`delayed`·`done`·`canceled`·`restored`(또는 `cust_` 붙인 키). 글은 `customer-msgs.mjs`로 `publicView`에서만 만듦 → 금액·번호 없음. 공장차·직원차 400 `no_customer` |
+| `msg_preview` | `{ id, kind }` → `{ preview, hasPhone }` | `kind`: `booked`·`started`·`delayed`·`done`·`canceled`·`restored`·`picked`·`remind`(또는 `cust_` 붙인 키 — `customer-msgs.mjs`의 `CUSTOMER_KINDS` 전부). 글은 `customer-msgs.mjs`로 `publicView`에서만 만듦 → 금액·번호 없음. 공장차·직원차 400 `no_customer` |
 | `eta` · `delay` · `note` · `list` | 옛 화면용 그대로 | |
 
 - `item`(직원 줄 모양)에는 번호 끝 4자리 `phoneTail`만 있고 **전체 번호는 어떤 응답에도 없다.** 공장차·직원차 줄은 `link: null`이고, 그 토큰으로 손님 쪽을 열어도 404.
