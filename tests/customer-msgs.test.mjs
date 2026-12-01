@@ -21,7 +21,7 @@ const TABLE = {
   cust_done: ["작업 완료 안내 / 맡기신 #{차종} 작업이 끝났어요 / #{지점}에서 찾아가시면 돼요 / 오시는 길은 아래 버튼에서 볼 수 있어요", "오시는 길 보기"],
   cust_canceled: ["예약 취소 안내 / #{지점} #{일시} 예약이 취소됐어요 / 다시 예약하시려면 가게로 연락해 주세요", "예약 확인하기"],
   cust_restored: ["예약 확정 안내 / 취소됐던 #{지점} #{일시} 예약이 다시 잡혔어요 / 차: #{차종}", "예약 확인하기"],
-  cust_picked: ["감사합니다 / 소중한 #{차종}, 카토리에 믿고 맡겨 주셔서 진심으로 감사드립니다 / 타시다가 불편한 점이 있으면 언제든 #{지점}으로 편하게 연락 주세요 / 짧은 리뷰를 남겨 주시면 저희에게 큰 힘이 됩니다 / 아래 버튼에서 남겨 주실 수 있어요", "리뷰 남기기"],
+  cust_picked: ["감사합니다 😊 / 소중한 #{차종} 차주님! 카토리에 믿고 맡겨 주셔서 진심으로 감사드립니다 🙏 / 오늘도 정말 좋은 하루 되세요 ☀️ / 짧은 리뷰를 남겨 주시면 저희에게 큰 힘이 됩니다 💛 / 아래 버튼에서 남겨 주실 수 있어요", "리뷰 남기기"],
 };
 
 const BANNED = ["최고", "최저가", "가장 싼", "전국에서 가장", "보장", "보상", "무제한", "모든 부담", "부담 ZERO", "책임집니다",
@@ -186,16 +186,17 @@ test("모듈에는 import·fetch·지금 시각 읽기가 없다", () => {
   assert.doesNotMatch(source, /Date\.now\(|new Date\(\s*\)/);
 });
 
-test("찾아가심 감사(cust_picked)는 이름이 '찾아가심 감사'이고 지점·차종 변수만 쓴다", () => {
+test("찾아가심 감사(cust_picked)는 이름이 '찾아가심 감사'이고 차종 변수만 쓴다 (대표 요청: 불편한 점 줄 뺌)", () => {
   assert.equal(CUSTOMER_KINDS.cust_picked.name, "찾아가심 감사");
-  assert.deepEqual(customerVariableNames("cust_picked"), ["차종", "지점"]);
+  assert.deepEqual(customerVariableNames("cust_picked"), ["차종"]);
 });
 
 test("찾아가심 감사 문자는 다른 종류처럼 마지막 줄이 '리뷰 남기기: 손님 링크'이다", () => {
   const values = customerValues("cust_picked", sampleView());
   const sms = renderCustomerSms("cust_picked", values, { appUrl: APP, token: TOKEN });
-  assert.ok(sms.startsWith("[카토리] 감사합니다\n소중한 현대 쏘나타, 카토리에"));
-  assert.ok(sms.includes("언제든 금이점으로 편하게 연락 주세요"));
+  assert.ok(sms.startsWith("[카토리] 감사합니다 😊\n소중한 현대 쏘나타 차주님! 카토리에"));
+  assert.ok(sms.includes("오늘도 정말 좋은 하루 되세요 ☀️"));
+  assert.ok(!sms.includes("불편한 점"), "대표 요청으로 뺀 줄");
   assert.ok(sms.endsWith(`\n리뷰 남기기: ${APP}/t/#${TOKEN}`));
 });
 
