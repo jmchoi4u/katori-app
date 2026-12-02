@@ -54,19 +54,19 @@ export const CUSTOMER_KINDS = Object.freeze({
     button: "리뷰 남기기",
   }),
   // 예약 전날 저녁에 가는 확인 안내(직원 앱 15분 작업이 보냄). 노쇼를 줄이되 손님을 재촉하지 않는 말투.
-  // 시간 모름 예약은 #{일시}가 날짜만 나온다.
+  // 시간 모름 예약은 #{일시}가 날짜만 나온다. 2026-12-02 대표 승인: 주소와 지도 버튼으로 길 찾기 쉽게(솔라피 새 템플릿).
   cust_remind: Object.freeze({
     name: "내일 예약 안내",
     lines: Object.freeze([
-      "내일 예약 안내",
-      "내일 #{지점} 예약을 알려 드려요",
-      "예약 시각: #{일시}",
-      "차: #{차종}",
-      "내일 뵙기를 기다리고 있을게요 😊",
-      "혹시 시간이 어려우시면 편하게 연락 주세요",
-      "시간 바꾸기도 쉽게 도와드려요",
+      "내일 예약 안내 🚗",
+      "#{지점} 내일 예약을 알려 드려요",
+      "📅 #{일시}",
+      "📍 #{주소}",
+      "🚙 #{차종}",
+      "오시는 길은 아래 버튼을 누르면 지도로 볼 수 있어요",
+      "시간이 어려우시면 편하게 바꿀 수 있어요 😊",
     ]),
-    button: "예약 확인하기",
+    button: "예약 확인·지도 보기",
   }),
 });
 
@@ -135,6 +135,7 @@ export function customerValues(kind, view, { reason } = {}) {
     차종: view?.car,
     일시: customerDateText(view?.scheduledAt),
     사유: reason ?? view?.delay?.note,
+    주소: view?.shop?.address || view?.shop?.name, // 가게 주소, 없으면 지점 이름 (전날 확인, 12/2)
   };
   return Object.fromEntries(customerVariableNames(kind).map((name) => [`#{${name}}`, customerCell(source[name])]));
 }
