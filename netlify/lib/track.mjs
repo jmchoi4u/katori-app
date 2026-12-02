@@ -145,14 +145,11 @@ export function itemsTotal(items) {
   return (items || []).reduce((sum, item) => sum + (item.priceWon || 0), 0);
 }
 
-// 공장차·직원차: 손님이 없는 줄 → 번호 못 넣음·손님 카톡 없음·링크 없음
+// 공장차·직원차이고 손님 번호가 없는 줄 → 손님 카톡 없음·링크 없음.
+// 번호를 넣으면 손님 차처럼 알림·링크가 간다 (대표 요청 2026-12-02: 직원차·공장차도 번호 넣으면 완료 알림)
 export function noCustomer(row) {
-  return row.factory === true || (Array.isArray(row.tags) && row.tags.includes("staff"));
-}
-
-// 손님 없는 줄인데 번호가 있으면 오류. code는 어느 쪽 때문인지(factory/staff)
-function noCustomerCode(row) {
-  return row.factory === true ? "factory" : "staff";
+  const kindNoCustomer = row.factory === true || (Array.isArray(row.tags) && row.tags.includes("staff"));
+  return kindNoCustomer && !row.customer_phone;
 }
 
 /* ───────── 새 건 만들기 ───────── */
@@ -198,7 +195,6 @@ function boardFields(input) {
     items: checkItems(input.items),
     tags: checkTags(input.tags),
   };
-  if (fields.customer_phone && noCustomer(fields)) throw new InputError("phone", noCustomerCode(fields));
   return fields;
 }
 
@@ -325,19 +321,14 @@ export function setBoardFields(row, fields) {
   if (fields.factory !== undefined) patch.factory = checkBool(fields.factory, "factory");
   if (fields.tags !== undefined) patch.tags = checkTags(fields.tags);
   if (fields.items !== undefined) patch.items = checkItems(fields.items);
-  const after = { ...row, ...patch };
-  if (row.customer_phone && noCustomer(after)) {
-    throw new InputError(after.factory === true ? "factory" : "tags", "has_phone");
-  }
   return patch;
 }
 
 /* 손님 번호 넣기·바꾸기. 빈 값이면 지우기(취소·닫힌 줄에서도 지우기는 된다).
- * 공장차·직원차·닫힌 건·취소된 건에는 못 넣는다. */
+ * 닫힌 건·취소된 건에는 못 넣는다. 공장차·직원차도 넣으면 손님 차처럼 (12/2) */
 export function setPhone(row, phone) {
   const customerPhone = checkPhone(phone);
   if (customerPhone !== null) {
-    if (noCustomer(row)) throw new InputError("phone", noCustomerCode(row));
     if (row.closed_at) throw new InputError("phone", "closed");
     if (row.canceled_at) throw new InputError("phone", "canceled");
   }

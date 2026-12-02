@@ -198,10 +198,11 @@ test("공장차 줄은 link가 null이고 그 토큰은 손님 쪽에서 404", a
   assert.equal(item.link, null);
   assert.equal((await board(dev)).tracks[0].link, null);
   assert.equal((await dev.trackGet(token)).status, 404);
+  assert.equal((await dev.devApi.run({ op: "msg_preview", id: item.id, kind: "booked" })).data.error, "no_customer", "번호 없는 공장차");
+  // 번호를 넣으면 손님 차처럼 (12/2)
   const phone = await dev.devApi.run({ op: "phone", id: item.id, phone: "010-0000-0000" });
-  assert.equal(phone.status, 400);
-  assert.equal(phone.data.error, "factory");
-  assert.equal((await dev.devApi.run({ op: "msg_preview", id: item.id, kind: "booked" })).data.error, "no_customer");
+  assert.equal(phone.status, 200, JSON.stringify(phone.data));
+  assert.notEqual((await dev.devApi.run({ op: "msg_preview", id: item.id, kind: "booked" })).data.error, "no_customer");
 });
 
 test("번호를 넣은 뒤 목록 응답에는 끝 4자리만 있다", async () => {

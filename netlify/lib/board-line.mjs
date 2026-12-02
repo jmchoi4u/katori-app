@@ -413,14 +413,11 @@ function finishWarnings(out) {
   if (!out.car) w.push("no_car");
   if (!out.time && !w.includes("bad_time")) w.push("no_time");
   if (out.car.length > FIELD_MAX || out.job.length > FIELD_MAX) w.push("too_long");
-  if (out.phone && out.factory) w.push("factory_phone");
-  if (out.phone && out.tags.includes("staff")) w.push("no_customer_phone");
   out.ok = Boolean(out.time && out.car) && !w.some((x) => BLOCKING.includes(x));
 }
 
-// 풀이 결과 → 만들기 본문. 공장차·직원차는 번호를 안 넣는다.
+// 풀이 결과 → 만들기 본문. 공장차·직원차도 번호가 있으면 그대로 넣는다 (손님 알림이 간다, 12/2)
 export function toCreateInput(parsed, shop) {
-  const noCustomer = parsed.factory || (parsed.tags ?? []).includes("staff");
   return {
     shop,
     kind: parsed.kind,
@@ -430,7 +427,7 @@ export function toCreateInput(parsed, shop) {
     level: parsed.level,
     priceWon: parsed.priceMan === null ? null : Math.round(parsed.priceMan * WON_PER_MAN),
     factory: parsed.factory,
-    phone: noCustomer ? null : parsed.phone,
+    phone: parsed.phone,
     scheduledAt: parsed.time ? new Date(`${parsed.date}T${parsed.time}:00+09:00`).toISOString() : null,
     tags: [...(parsed.tags ?? [])],
     itemIds: [...(parsed.itemIds ?? [])],

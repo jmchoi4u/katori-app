@@ -90,11 +90,11 @@ test("34번: 번호를 뺀 뒤 차·일·남은 조각에 0이 이어진 조각�
   assert.doesNotMatch([result.car, result.job, ...result.leftover].join(" "), /00/);
 });
 
-test("39번: 공장차에 번호가 있으면 toCreateInput이 번호를 빼고 factory_phone을 알린다", () => {
+test("39번: 공장차에 번호가 있으면 번호를 그대로 넣는다 — 손님 알림이 간다 (12/2)", () => {
   const result = parse("2:00 7시리즈 공 010-0000-0000");
   assert.equal(result.ok, true);
-  assert.ok(result.warnings.includes("factory_phone"));
-  assert.equal(toCreateInput(result, "geumi").phone, null);
+  assert.ok(!result.warnings.includes("factory_phone"));
+  assert.equal(toCreateInput(result, "geumi").phone, "01000000000");
 });
 
 test("44번: 25시는 bad_time이다", () => {
@@ -284,11 +284,11 @@ for (const [no, line, expected] of TAG_ROWS) {
   });
 }
 
-test("69번: 직원차에 번호가 있으면 toCreateInput이 번호를 빼고 no_customer_phone을 알린다", () => {
+test("69번: 직원차에 번호가 있으면 번호를 그대로 넣는다 — 손님 알림이 간다 (12/2)", () => {
   const r = parse("4시 스타렉스 직원 010-0000-0000");
   assert.deepEqual(r.tags, ["staff"]);
-  assert.ok(r.warnings.includes("no_customer_phone"));
-  assert.equal(toCreateInput(r, "geumi").phone, null);
+  assert.ok(!r.warnings.includes("no_customer_phone"));
+  assert.equal(toCreateInput(r, "geumi").phone, "01000000000");
 });
 
 test("75번: toBoardLine은 줄 표시를 칠판 글자로 쓴다", () => {
