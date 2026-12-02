@@ -337,21 +337,18 @@ test("새 건: 칠판 칸(금액·레벨·공장차) 검사", () => {
   throwsCode(() => makeRow({ factory: "yes" }), "bad_request", "factory");
 });
 
-test("공장차 + 번호는 오류", () => {
-  throwsCode(() => makeRow({ factory: true, phone: "01000000000" }), "factory", "phone");
+test("공장차·직원차도 번호를 넣으면 들어가고 손님 차처럼 된다 (대표 요청 12/2)", () => {
+  assert.equal(makeRow({ factory: true, phone: "01000000000" }).customer_phone, "01000000000");
+  assert.equal(makeRow({ tags: ["staff"], phone: "01000000000" }).customer_phone, "01000000000");
   assert.equal(makeRow({ factory: true }).customer_phone, null);
 });
 
-test("직원차 + 번호는 오류", () => {
-  throwsCode(() => makeRow({ tags: ["staff"], phone: "01000000000" }), "staff", "phone");
-});
-
-test("setPhone: 넣기·지우기, 공장차·직원차·닫힌 건·취소된 건에는 못 넣는다", () => {
+test("setPhone: 넣기·지우기, 공장차·직원차도 넣을 수 있고 닫힌 건·취소된 건에는 못 넣는다", () => {
   const row = makeRow();
   assert.deepEqual(setPhone(row, "010-0000-0000"), { customer_phone: "01000000000", phone_erased_at: null });
   assert.deepEqual(setPhone(row, ""), { customer_phone: null, phone_erased_at: null });
-  throwsCode(() => setPhone({ ...row, factory: true }, "01000000000"), "factory");
-  throwsCode(() => setPhone({ ...row, tags: ["staff"] }, "01000000000"), "staff");
+  assert.equal(setPhone({ ...row, factory: true }, "01000000000").customer_phone, "01000000000");
+  assert.equal(setPhone({ ...row, tags: ["staff"] }, "01000000000").customer_phone, "01000000000");
   throwsCode(() => setPhone({ ...row, closed_at: AT(T0) }, "01000000000"), "closed");
   throwsCode(() => setPhone({ ...row, canceled_at: AT(T0) }, "01000000000"), "canceled");
   // 지우기는 취소·닫힌 줄에서도 된다
@@ -383,10 +380,10 @@ test("setBoardFields: 보낸 칸만 patch, updated_at은 없다", () => {
   throwsCode(() => setBoardFields(row, { job: "010-0000-0000" }), "bad_request", "job");
 });
 
-test("setBoardFields: 번호가 있는 줄을 공장차·직원차로 바꾸면 has_phone", () => {
+test("setBoardFields: 번호가 있는 줄도 공장차·직원차로 바꿀 수 있다 (번호는 그대로, 12/2)", () => {
   const row = makeRow({ phone: "01000000000" });
-  throwsCode(() => setBoardFields(row, { factory: true }), "has_phone", "factory");
-  throwsCode(() => setBoardFields(row, { tags: ["staff"] }), "has_phone", "tags");
+  assert.deepEqual(setBoardFields(row, { factory: true }), { factory: true });
+  assert.deepEqual(setBoardFields(row, { tags: ["staff"] }), { tags: ["staff"] });
   assert.deepEqual(setBoardFields(makeRow(), { factory: true }), { factory: true });
 });
 
@@ -400,9 +397,11 @@ test("checkTags: 목록 안의 값만, 중복은 오류", () => {
   throwsCode(() => checkTags("cash"), "bad_request", "tags");
 });
 
-test("noCustomer: 공장차이거나 직원차면 true", () => {
+test("noCustomer: 공장차·직원차이고 손님 번호가 없을 때만 true (번호를 넣으면 손님 차, 12/2)", () => {
   assert.equal(noCustomer({ factory: true, tags: [] }), true);
   assert.equal(noCustomer({ factory: false, tags: ["staff"] }), true);
+  assert.equal(noCustomer({ factory: true, tags: [], customer_phone: "01000000000" }), false);
+  assert.equal(noCustomer({ factory: false, tags: ["staff"], customer_phone: "01000000000" }), false);
   assert.equal(noCustomer({ factory: false, tags: ["as", "cash"] }), false);
   assert.equal(noCustomer(makeRow()), false);
 });
