@@ -71,9 +71,21 @@ test('인라인 스타일·이벤트 속성이 없다(style=, <style>, onclick= 
   }
 });
 
+// 눌러서 옮겨 가기만 하는 바깥 링크. 화면을 열 때 부르는 주소가 아니라서 손님 정보가 나가지 않는다. 늘릴 때는 여기에 적는다.
+const OUTSIDE_LINKS = [
+  'https://m.place.naver.com/place/1026087036/review/visitor',
+  'https://cartory.kr/#channels',
+];
+
+test('바깥으로 옮겨 가는 링크는 정해 둔 두 곳뿐이고, 새 창으로 열며 어디서 왔는지 알리지 않는다', () => {
+  const links = htmlFiles.flatMap((path) => read(path).match(/<a\b[^>]*href="https?:[^>]*>/gi) ?? []);
+  assert.deepEqual(links.map((tag) => tag.match(/href="([^"]*)"/)[1]).sort(), [...OUTSIDE_LINKS].sort());
+  for (const tag of links) assert.match(tag, /target="_blank" rel="noopener noreferrer"/);
+});
+
 test('HTML이 바깥 주소를 부르지 않고, 부르는 파일은 다 있다', () => {
   for (const path of htmlFiles) {
-    const html = read(path);
+    const html = OUTSIDE_LINKS.reduce((text, url) => text.replaceAll(`<a href="${url}"`, '<a'), read(path));
     for (const match of html.matchAll(/\s(?:src|href)="([^"]*)"/gi)) {
       const url = match[1];
       assert.doesNotMatch(url, /^(?:[a-z]+:)?\/\//i, `${name(path)}: 바깥 주소 ${url}`);

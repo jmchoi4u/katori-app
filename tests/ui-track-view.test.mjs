@@ -688,6 +688,13 @@ test('무엇을 맡겼는지(작업 종류)를 화면 값으로 준다', () => {
   assert.equal(buildTrackView(sampleTrack(), NOW, SEOUL).kindName, '사고수리·정비');
 });
 
+test('평점 카드는 취소된 예약에서만 숨긴다', () => {
+  for (const track of [bookedTrack(), sampleTrack(), readyTrack(), sampleTrack({ state: 'closed' })]) {
+    assert.equal(buildTrackView(track, NOW, SEOUL).showProof, true, track.state);
+  }
+  assert.equal(buildTrackView(bookedTrack({ state: 'canceled' }), NOW, SEOUL).showProof, false);
+});
+
 test('약속 카드는 예약·진행 중에만. 사고수리에는 세차 사진을 안 보인다', () => {
   const wash = { kind: 'wash' };
   assert.equal(buildTrackView(bookedTrack(wash), NOW, SEOUL).showTrust, true);

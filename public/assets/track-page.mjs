@@ -274,6 +274,7 @@ function renderTrack(before) {
   renderChecked();
   renderThanks(view);
   renderDock(view);
+  $('proof').hidden = !view.showProof;
   $('trust').hidden = !view.showTrust;
   $('trust-photo').hidden = !view.trustPhoto;
 

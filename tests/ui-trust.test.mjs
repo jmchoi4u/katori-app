@@ -72,3 +72,24 @@ test('사진은 내 차 사진으로 오해하지 않게 작업장 모습이라�
   const card = html.match(/<section class="card trust-card"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert.match(card, /카토리 작업장 모습이에요/);
 });
+
+// ── 홈페이지(cartory.kr) 첫 화면의 평점·순위를 그대로 옮긴 카드 (2026-12-22) ──
+
+const proof = html.match(/<section class="proof"[\s\S]*?<\/section>/)?.[0] ?? '';
+const words = (tag) => tag.replace(/<br>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+test('홈페이지의 제목·평점·순위를 글자 그대로 보여 준다', () => {
+  assert.equal(words(proof.match(/<h2[\s\S]*?<\/h2>/)?.[0] ?? ''), '차주들이 다시 찾는 카토리');
+  assert.equal(words(proof.match(/<a [^>]*naver[\s\S]*?<\/a>/)?.[0] ?? ''), '★ 4.9 / 5 네이버 평점 ↗');
+  assert.equal(words(proof.match(/<a [^>]*cartory\.kr[\s\S]*?<\/a>/)?.[0] ?? ''), '1위평점 1위고객 재방문율');
+});
+
+test('평점은 어느 지점을 언제 확인한 값인지, 1위는 어느 지역이고 누가 준 정보인지 같이 적는다', () => {
+  const source = words(proof.match(/<p class="proof-source"[\s\S]*?<\/p>/)?.[0] ?? '');
+  assert.match(source, /목감 네이버 플레이스 평점 · \d{4}\.\d{2}\.\d{2} 확인/);
+  assert.match(source, /시흥 평점 1위와 고객 재방문율 1위는 카토리 제공 정보입니다/);
+});
+
+test('평점 카드는 맨 끝 쪽에 있어서 차 상태·계좌·안내보다 먼저 나오지 않는다', () => {
+  for (const id of ['hero', 'note', 'guide', 'timeline']) assert.ok(html.indexOf(`id="${id}"`) < html.indexOf('id="proof"'), id);
+});
