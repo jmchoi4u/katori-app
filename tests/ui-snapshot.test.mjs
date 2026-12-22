@@ -156,9 +156,9 @@ test('저장본을 보여 주는 동안: "마지막 확인 ○○ · 새로 확�
   assert.equal(checkedText(0, NOW, SEOUL, 'refreshing'), '새로 확인하고 있어요');
 });
 
-test('새 답이 오면 지금처럼 "방금 확인했어요", 인터넷이 끊기면 저장해 둔 시각으로 "마지막 확인"', () => {
-  assert.equal(checkedText(NOW, NOW, SEOUL, 'ok'), '방금 확인했어요 · 오후 2:00');
-  assert.equal(checkedText(NOW - 3 * 60 * 60 * 1000, NOW, SEOUL, 'offline'), '인터넷이 끊겼어요 · 마지막 확인 오전 11:00');
+test('새 답이 오면 그 시각 "기준", 인터넷이 끊기면 저장해 둔 시각으로 "마지막 확인"', () => {
+  assert.equal(checkedText(NOW, NOW, SEOUL, 'ok'), '오후 2:00 기준 · 저절로 바뀌어요');
+  assert.equal(checkedText(NOW - 3 * 60 * 60 * 1000, NOW, SEOUL, 'offline'), '인터넷에 연결되면 바로 확인할게요 · 마지막 확인 오전 11:00');
 });
 
 // ── 진행 화면 스크립트의 순서(정적 검사) ──

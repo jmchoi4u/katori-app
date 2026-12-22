@@ -18,6 +18,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/app.css">
+    <link rel="stylesheet" href="/assets/track.css">
     <title>진행 상황 | 카토리</title>
     <!-- 인라인 스크립트는 CSP가 막으므로 파일로만 부른다. -->
     <script type="module" src="/assets/track-page.mjs"></script>
@@ -29,23 +30,24 @@
             <a class="icon-btn" href="/" aria-label="내 차 목록으로">
                 <svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
             </a>
-            <p class="top-title">진행 상황</p>
-            <span class="top-spacer" aria-hidden="true"></span>
+            <p class="top-title">카토리</p>
+            <button class="again" type="button" id="refresh" hidden>
+                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"></path><path d="M20 4v4.5h-4.5"></path></svg>
+                <span>다시 확인</span>
+            </button>
+            <p class="checked" id="checked" hidden></p>
         </header>
 
-        <main class="main" id="main">
+        <main class="main" id="main" tabindex="-1">
             <!-- 1) 불러오는 중: 뼈대만 보여 준다. JS가 돌기 전에도 보이도록 처음부터 HTML에 둔다. -->
             <section class="view-loading" id="view-loading" aria-busy="true" aria-label="불러오는 중">
                 <div class="hero hero-skeleton">
-                    <span class="bone bone-sm"></span>
+                    <span class="bone bone-md"></span>
+                    <span class="bone"></span>
+                    <span class="bone bone-car"></span>
+                    <span class="bone"></span>
                     <span class="bone bone-lg"></span>
-                    <span class="bone bone-md"></span>
                     <span class="bone bone-bar"></span>
-                </div>
-                <div class="card">
-                    <span class="bone bone-md"></span>
-                    <span class="bone bone-sm"></span>
-                    <span class="bone bone-sm"></span>
                 </div>
                 <p class="sr-only">진행 상황을 불러오고 있어요.</p>
             </section>
@@ -63,108 +65,201 @@
                 </div>
             </section>
 
-            <!-- 3) 진행 화면 -->
+            <!-- 3) 진행 화면: 한 장에 다 담은 카드(hero) → 나머지 -->
             <article class="view-track" id="view-track" hidden>
-                <section class="hero" id="hero" data-state="working" aria-labelledby="headline">
-                    <p class="hero-meta">
-                        <span id="shop-name"></span>
-                        <span class="dot" aria-hidden="true">·</span>
-                        <span id="car"></span>
-                        <span id="plate-wrap"><span class="dot" aria-hidden="true">·</span> <span class="sr-only">번호판 끝자리</span><span id="plate"></span></span>
-                    </p>
+                <section class="hero" id="hero" data-state="working" data-scene="plain" aria-labelledby="headline">
+                    <!-- 찾아간 뒤의 배경 사진. 사고수리 손님에게는 안 보인다 -->
+                    <figure class="bye-photo">
+                        <img id="thanks-photo" src="/assets/photos/work-polish-2.webp" width="800" height="808" alt="카토리 작업자가 차 지붕을 광택기로 마무리하는 모습" loading="lazy" decoding="async" hidden>
+                        <figcaption class="photo-tag">카토리 작업장 모습이에요</figcaption>
+                    </figure>
+                    <div class="pass-head">
+                        <div class="pass-who">
+                            <p class="hero-car" id="car"></p>
+                            <p class="hero-meta">
+                                <span id="shop-name"></span>
+                                <span id="kind-wrap"><span aria-hidden="true">·</span> <span id="kind-name"></span></span>
+                            </p>
+                        </div>
+                        <p class="hero-plate" id="plate-wrap">차번호 끝 <span class="plate" id="plate"></span></p>
+                    </div>
                     <p class="hero-sample" id="sample-tag" hidden>견본 화면이에요</p>
-                    <span class="hero-icon" aria-hidden="true">
-                        <svg focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-                    </span>
-                    <!-- 단계가 바뀌면 이 줄이 바뀌고, 화면 읽기 프로그램이 읽어 준다. -->
-                    <h1 class="headline" id="headline" aria-live="polite"></h1>
+                    <!-- 차 그림. 장면(fx-)은 data-scene이, 차 모양은 data-part(renderBody)가 고른다 -->
+                    <svg class="scene" aria-hidden="true" focusable="false" viewBox="2 -34 360 164">
+<defs>
+<linearGradient id="g-body" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".42" stop-color="#eceef2"/><stop offset=".6" stop-color="#c6cbd5"/><stop offset="1" stop-color="#7f8694"/></linearGradient>
+<linearGradient id="g-glass" x2="1" y2="1"><stop stop-color="#67717f"/><stop offset=".45" stop-color="#232a33"/><stop offset="1" stop-color="#11151b"/></linearGradient>
+<linearGradient id="g-rim" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9aa1ad"/></linearGradient>
+<linearGradient id="g-film" x2="0" y2="1"><stop stop-color="#ffe88f"/><stop offset=".45" stop-color="#ffc800"/><stop offset="1" stop-color="#b98900"/></linearGradient>
+<linearGradient id="g-cone" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-shine"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-lit" x2="0" y2="1"><stop stop-color="#fffbe6"/><stop offset="1" stop-color="#ffd766"/></linearGradient>
+<radialGradient id="g-glow"><stop stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="g-mist" x1="1" x2="0"><stop stop-color="#ffd23d"/><stop offset="1" stop-color="#ffd23d" stop-opacity="0"/></linearGradient>
+<radialGradient id="g-shadow"><stop stop-opacity=".6"/><stop offset=".7" stop-opacity=".25"/><stop offset="1" stop-opacity="0"/></radialGradient>
+<path id="sedan" d="M40 104C34 103 31 98 31 90L32 77C32 68 34 62 41 58C50 54.5 61 53.5 73 52C93 39 116 27.5 150 24.5C184 22 207 29 227 40C237 45.5 245 50.5 251 54C277 55.5 304 59.5 318 68C328 74 332 83 332 93C332 100 329 103 322 104H303.6A30 30 0 1 0 244.4 104H122.6A30 30 0 1 0 63.4 104Z"/>
+<path id="suv" d="M41 100C34 99 31 95 31 88L31.5 64C31.5 56 33.5 51 36 46C40 33 45 21 52 12C55 8.5 60 7 66 6.5C90 4 126 3 158 4C180 5 196 7 207 13C222 22 236 34 247 44C276 44.5 303 47 317 53C328 58 332 67 332 84C332 95 329 99 322 100H303.8A30 30 0 1 0 244.2 100H122.8A30 30 0 1 0 63.2 100Z"/>
+<path id="van" d="M40 104C34 103 31 98 31 90L31.5 58C32 40 35 24 41 13C44 8.5 49 7 56 6.5C100 3.5 150 3.5 184 6C205 8 220 16 233 26C246 36 257 46 267 53C288 54.5 308 58.5 319 66C328 72 332 81 332 92C332 100 329 103 322 104H303.6A30 30 0 1 0 244.4 104H122.6A30 30 0 1 0 63.4 104Z"/>
+<g id="lamps"><path fill="#262a32" d="M294 67C308 68.5 321 73 327 81C316 82 303 79 294 73ZM313 90L331.8 89C332 94 331 98 329 100L310 97Z"/><path fill="none" stroke="#ffe48a" stroke-width="2.2" d="M299 70C309 71.3 318 74.5 323 79"/><path fill="#e2483d" d="M32.5 73C38 68.5 50 66.5 63 67C57 71.5 45 74.5 32.3 77Z"/></g>
+<path id="mirror" fill="#3a3f4b" stroke="#c6cbd5" stroke-width=".8" d="M221 50C228 46.5 237 48 238.5 53C237 57 228 57.5 222 56.5Z"/>
+<path id="skirt" fill="#262a32" d="M31.2 92H60L58 99H37Z"/>
+<g id="sedan-trim"><use href="#skirt"/><path fill="url(#g-glass)" d="M91 53.5C107 41.5 126 34 152 31.5C180 29.5 199 34 215 42.5C223 47 230 52 234 56C190 57.5 130 56.5 91 53.5ZM221 40.5C232 46 241 51 248 55L239 56C232 50 225 45 217 41Z"/><path fill="#fff" opacity=".2" d="M124 38.5C132 35.5 141 33.5 150 32.5L136 55.5L108 54.5ZM184 31.5L196 33.8L186 56.5H176Z"/><path fill="none" stroke="#14171d" stroke-width="4.5" d="M168 30L163 57"/><path fill="none" stroke="#14171d" stroke-width="3" d="M116 36L109 56"/><path class="doors" d="M165 58C163 72 163 86 166 98M229 57C235 68 236 80 234 97M112 57C110 66 114 74 121 82M124 88C160 92 210 91 243 86"/><path stroke="#7f8694" stroke-width="2.6" d="M138 69.5h13M205 69.5h13"/><use href="#lamps"/><use href="#mirror"/></g>
+<g id="suv-trim"><use href="#skirt" y="-6"/><path fill="none" stroke="#4d5461" stroke-width="2.6" d="M70 4.5C74 1 80 .5 90 0C120-1.5 146-1 172 .5C178 1 184 2.5 188 5.5"/><path fill="url(#g-glass)" d="M56 41C57 32 60 21 65 15.5C90 12 126 11 156 12C176 12.8 190 14.5 201 20.5C213 27.5 223 36.5 231 45C180 46.5 110 45.5 56 41ZM208 18.5C222 27.5 234 38 243 46L236 46.5C227 37.5 216 28 204 20Z"/><path fill="#fff" opacity=".18" d="M118 12.5L144 12L120 45H94ZM182 14L193 17L180 46H168Z"/><path fill="none" stroke="#14171d" stroke-width="4.5" d="M164 11L161 47M106 12L102 46"/><path fill="none" stroke="#23262d" stroke-width="6" d="M62 103A31 31 0 1 1 124 103M243 103A31 31 0 1 1 305 103"/><path class="doors" d="M161 47C159 64 160 82 163 96M229 46C235 58 236 76 233 95M102 46C100 58 106 66 119 76M40 58C120 54 230 54 292 58"/><path stroke="#7f8694" stroke-width="2.6" d="M134 61h14M201 61h14"/><path fill="#23262d" d="M121 91H246V101H121Z"/><use href="#lamps" y="-14"/><use href="#mirror" x="-3" y="-9"/></g>
+<g id="van-trim"><use href="#skirt"/><path fill="url(#g-glass)" d="M42 47C43 34 46 23 50 17.5C53 15.5 57 15 61 15C100 12.5 150 12.5 182 15C200 17 213 23.5 224 32C232 38.5 239 45 245 51C190 51 110 50 42 47ZM231 31C243 40 254 48 262 54L252 53.5C244 46 236 39 227 32Z"/><path fill="#fff" opacity=".18" d="M96 13.5L128 13L104 48.5H72ZM196 17L208 21L190 50.5H178Z"/><path fill="none" stroke="#14171d" stroke-width="4.5" d="M172 13L169 51M100 13L97 49"/><path fill="none" stroke="#7f8694" stroke-width="1.6" d="M42 58.5H98"/><path class="doors" d="M170 51C168 66 168 84 170 98M238 51C243 62 243 80 238 97M98 50C96 66 104 74 119 82M124 88C160 92 210 91 243 86"/><path stroke="#7f8694" stroke-width="2.6" d="M150 62.5h14M178 62.5h14"/><use href="#lamps" y="-3"/><use href="#mirror" x="8" y="-5"/></g>
+<clipPath id="c-car"><use data-part="" href="#sedan"/></clipPath>
+<path id="hex" d="M0 6.5L12 0H38L50 6.5 38 13H12Z"/>
+<g id="wheel"><circle r="25.7" fill="#15171c" stroke="#3a3e48" stroke-width=".7"/><circle r="22" fill="none" stroke="#3a3e48" stroke-width="1.2"/><circle r="19" fill="#262a32"/><circle r="11" fill="#494d57"/><g fill="url(#g-rim)"><path id="spoke" d="M-3.1-2.5L-4.7-16.9-1.7-17.4 0-6 1.7-17.4 4.7-16.9 3.1-2.5Z"/><use href="#spoke" transform="rotate(72)"/><use href="#spoke" transform="rotate(144)"/><use href="#spoke" transform="rotate(216)"/><use href="#spoke" transform="rotate(288)"/></g><circle r="18.2" fill="none" stroke="url(#g-rim)" stroke-width="2.2"/><circle r="3.4" fill="#ffc800"/></g>
+<path id="foam-top" d="M98 46a12 12 0 0 1 15-14a14 14 0 0 1 23-9a16 16 0 0 1 27-5a15 15 0 0 1 26 3a13 13 0 0 1 21 9a10 10 0 0 1 13 12q-3 7-10 4q-3 14-8 13t-6-13q-15 4-29 1q-3 21-9 20t-6-20q-18 4-33 2q-3 10-7 9t-5-10q-9 1-12-2Z"/>
+<path id="foam-hood" d="M252 58a10 10 0 0 1 12-10a12 12 0 0 1 20-2a12 12 0 0 1 19 5a10 10 0 0 1 14 10q-3 7-10 4q-2 12-7 11t-5-11q-10 3-19 0q-2 8-6 7t-5-8q-10 1-13-6Z"/>
+<path id="foam-tail" d="M32 68a10 10 0 0 1 8-13a12 12 0 0 1 20-4a11 11 0 0 1 17 8q-2 7-9 4q-2 13-7 12t-5-11q-7 2-12 0q-2 8-6 7t-4-7Z"/>
+<g id="sedan-foam"><use href="#foam-top"/><use href="#foam-hood"/><use href="#foam-tail"/></g>
+<g id="suv-foam"><use href="#foam-top" x="-8" y="-19"/><use href="#foam-hood" y="-10"/><use href="#foam-tail" x="16" y="-42"/></g>
+<g id="van-foam"><use href="#foam-top" x="-2" y="-19"/><use href="#foam-hood" x="6" y="-3"/><use href="#foam-tail" x="10" y="-44"/></g>
+</defs>
+<g class="fx fx-bay"><g class="cone"><path d="M132-28H232L346 122H18Z" fill="url(#g-cone)" opacity=".3"/><path d="M130-30H234" stroke="#fff6da" stroke-width="5" stroke-linecap="round"/></g><ellipse cx="182" cy="121" rx="178" ry="11" fill="url(#g-glow)"/></g>
+<!-- 랩핑 작업장: 육각 조명 -->
+<g class="fx fx-hex"><g id="lamps-row" fill="none"><use href="#hex" x="43" y="-31"/><use href="#hex" x="81" y="-24.5"/><use href="#hex" x="119" y="-31"/><use href="#hex" x="157" y="-24.5"/><use href="#hex" x="195" y="-31"/><use href="#hex" x="233" y="-24.5"/><use href="#hex" x="271" y="-31"/></g></g>
+<!-- 세차: 물 -->
+<g class="fx fx-foam"><path d="M36-28H328" stroke="#6f8c9c" stroke-width="5" stroke-linecap="round"/><path fill="#6f8c9c" d="M83-26h16l-3 9h-10ZM174-26h16l-3 9h-10ZM265-26h16l-3 9h-10Z"/>
+<g fill="none" stroke="#a9dcf2" stroke-width="2.6" stroke-linecap="round"><path class="rain" d="M82-10l-5 13M91-12v15M100-10l5 13M173-10l-5 13M182-12v15M191-10l5 13M264-10l-5 13M273-12v15M282-10l5 13"/><path class="rain rain-2" d="M74 6l-5 13M91 8v13M108 6l5 13M165 6l-5 13M182 8v13M199 6l5 13M256 6l-5 13M273 8v13M290 6l5 13"/></g></g>
+<!-- 예약: 오는 길 -->
+<g class="fx fx-road"><circle cx="112" cy="8" r="25" fill="#ffd95e"/><path fill="currentColor" opacity=".08" d="M-99 122V84H-58V62H-22V90H-6V68H34V46H64V82H96V60H124V94H154V72H188V52H218V88H462V122Z"/><path fill="currentColor" opacity=".2" d="M-99 122H462V131H-99Z"/><path stroke="#fff" stroke-width="1.6" stroke-dasharray="12 9" d="M-99 126.5H462"/>
+<path class="shop" d="M240 62H352V122H240Z"/><path fill="url(#g-lit)" d="M248 72H314V122H248ZM322 78H345V102H322Z"/><path class="shutter" d="M248 74.5H314M248 79H314M248 83.5H314M248 88H314M333.5 78V102"/>
+<path fill="#e0a800" d="M233 60H359V67a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0a9 9 0 0 1-18 0Z"/><path fill="#ffc800" d="M242 36H350L359 62H233Z"/><text x="296" y="55.5" text-anchor="middle" font-size="15" font-weight="800" fill="#0b0b0f">카토리</text>
+<g class="pin"><path class="pin-body" d="M296 32C293 23 282 15 282 2A14 14 0 0 1 310 2C310 15 299 23 296 32Z"/><circle class="pin-dot" cx="296" cy="2" r="5.5"/></g></g>
+<!-- 다 됨 -->
+<g class="fx fx-ready"><ellipse id="glow" cx="182" cy="60" rx="176" ry="92" fill="url(#g-glow)"/><g class="halo"><use href="#glow"/><use href="#glow"/><use href="#glow"/></g><ellipse cx="182" cy="121" rx="170" ry="9" fill="#fff" opacity=".5"/></g>
+<!-- 찾아감(사고수리): 땅이 해의 아래쪽을 가린다 -->
+<g class="fx fx-bye"><circle cx="262" cy="62" r="56" fill="#ffc800"/><path class="ground" d="M-99 98H462V122H-99Z"/><path d="M-99 122.5H462" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".22"/><path d="M4 56h20M-2 72h22M6 88h12" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".35"/></g>
+<!-- 단계를 모를 때: 차 한 잔 -->
+<g class="fx fx-wait"><ellipse cx="180" cy="119" rx="78" ry="8" fill="url(#g-shadow)" opacity=".5"/><ellipse cx="180" cy="114" rx="62" ry="7" fill="url(#g-body)" stroke="#a9afbb" stroke-width=".8"/><path fill="none" stroke="#c6cbd5" stroke-width="8" d="M222 56H230A15 15 0 0 1 230 88H216"/><path fill="url(#g-body)" d="M134 40H226V68C226 96 212 113 192 113H168C148 113 134 96 134 68Z"/><path fill="#ffc800" d="M134 62H226V68C226 75 225 80 223.5 86H136.5C135 80 134 75 134 68Z"/><ellipse cx="180" cy="40" rx="46" ry="8" fill="#fff" stroke="#c6cbd5"/><ellipse cx="180" cy="41" rx="39" ry="5.5" fill="#7a4a22"/><g class="steam" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M160 24C152 14 168 6 160-6"/><path d="M180 20C171 8 190-2 180-16"/><path d="M200 24C192 14 208 6 200-6"/></g></g>
+<!-- 취소: 달력 -->
+<g class="fx fx-again"><ellipse cx="182" cy="121" rx="70" ry="7" fill="url(#g-shadow)" opacity=".4"/><rect x="132" y="14" width="100" height="104" rx="16" fill="url(#g-body)"/><path fill="#ffc800" d="M132 44V30A16 16 0 0 1 148 14H216A16 16 0 0 1 232 30V44Z"/><path stroke="#7b8291" stroke-width="6" stroke-linecap="round" d="M158 5V23M206 5V23"/><path fill="none" stroke="#0b0b0f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M203 82A21 21 0 1 1 196 66M197 56V67H186"/></g>
+<g class="fx fx-car car"><g class="car-in">
+<ellipse class="car-shadow" cx="182" cy="118" rx="166" ry="9" fill="url(#g-shadow)"/>
+<path class="fx fx-lift" fill="#59606e" d="M14 122H350V129H14Z"/>
+<path fill="#0c0d11" d="M62 104V96a31 31 0 0 1 62 0V104ZM243 104V96a31 31 0 0 1 62 0V104ZM123 96H244V106H123Z"/>
+<use data-part="" href="#sedan" fill="url(#g-body)"/>
+<!-- 랩핑: 필름(유리는 안 덮는다) -->
+<g class="fx fx-skin" clip-path="url(#c-car)"><g class="lay"><path fill="url(#g-film)" d="M-340-6H10L-12 124H-340Z"/><path fill="#fff" opacity=".35" d="M-44-6h16L-50 124h-16ZM-20-6h5L-37 124h-5Z"/><path fill="#fff3c4" d="M10-6h7L-5 124h-7Z"/></g></g>
+<use data-part="-trim" href="#sedan-trim"/>
+<g class="fx fx-shine" clip-path="url(#c-car)"><path class="shine" fill="url(#g-shine)" d="M-30-6H20L-6 124H-56Z"/></g>
+<g transform="translate(93 96)"><use class="wheel" href="#wheel"/></g><g transform="translate(274 96)"><use class="wheel" href="#wheel"/></g>
+<path class="fx fx-lift" fill="#ffc800" d="M119 122h13l-9-9ZM248 122h-13l9-9Z"/>
+<g class="fx fx-film"><g class="lay tool"><g class="rub"><g transform="translate(0 74) rotate(9.6)"><path fill="#17191e" stroke="#7f8694" stroke-width=".9" d="M4-11H22a7 7 0 0 1 7 7V4a7 7 0 0 1-7 7H4Z"/><rect x="-3" y="-21" width="9" height="42" rx="3" fill="#fff" stroke="#7f8694" stroke-width=".9"/></g></g></g></g>
+</g></g>
+<!-- 세차: 거품·스펀지 -->
+<g class="fx fx-foam"><use data-part="-foam" href="#sedan-foam" y="3.5" fill="#9cc4d6"/><use data-part="-foam" href="#sedan-foam" fill="#fff"/>
+<g fill="#dff1f8"><path id="suds" d="M8 127a11 11 0 0 1 15-11a13 13 0 0 1 24-3a12 12 0 0 1 21 3a11 11 0 0 1 17 11Q46 132 8 127Z"/><use href="#suds" x="221"/><use href="#suds" x="270" y="1"/></g>
+<g class="sponge"><g class="scrub"><g transform="translate(184 82)"><path fill="#fff" d="M-30 8a9 9 0 0 1 6-15a11 11 0 0 1 19-5a11 11 0 0 1 20 2a10 10 0 0 1 14 13a9 9 0 0 1-10 11a12 12 0 0 1-20 2a11 11 0 0 1-18-1a8 8 0 0 1-11-7Z"/><rect x="-19" y="-11" width="38" height="22" rx="7" fill="#e0a800"/><rect x="-19" y="-13" width="38" height="20" rx="7" fill="#ffc800"/><path fill="#c99700" d="M-11-7h4v3h-4ZM2-9h5v3H2ZM-3-1h4v3h-4ZM8-2h4v3H8Z"/></g></g></g>
+<g class="bubbles" fill="#fff" fill-opacity=".2" stroke="#dff1f8" stroke-width="1.3"><circle cx="24" cy="44" r="8"/><circle cx="336" cy="30" r="10"/><circle cx="240" cy="14" r="5"/><circle cx="62" cy="10" r="5"/><circle cx="348" cy="78" r="5"/></g></g>
+<!-- 정비: 리프트·점검등 -->
+<g class="fx fx-lift"><path fill="#7b8291" d="M12-30H25V122H12ZM339-30H352V122H339Z"/><path fill="#a6adb9" d="M12-30h4V122h-4ZM339-30h4V122h-4Z"/><path fill="#ffc800" d="M12-30H25v9H12ZM339-30H352v9H339Z"/><path fill="#59606e" d="M4 120H33V126H4ZM331 120H360V126H331Z"/></g>
+<!-- 점검등 -->
+<g class="fx fx-look"><g class="look"><path fill="url(#g-cone)" d="M162-20H202L236 82H128Z"/><path d="M160-24H204" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M160-24H204" stroke="#ffe48a" stroke-width="3" stroke-linecap="round"/></g></g>
+<!-- 랩핑 준비: 닦는 천과 반짝임 -->
+<g class="fx fx-wipe"><g class="blink" fill="#ffc800"><path id="star" d="M84 50Q86 60 96 62 86 64 84 74 82 64 72 62 82 60 84 50Z"/><use href="#star" x="54" y="-26"/><use href="#star" x="204" y="14"/></g><g class="sponge"><g class="scrub"><g transform="translate(190 78) rotate(-8)"><path fill="#d99f00" d="M-27-13Q-13-20 0-14T27-14V15Q13 21 0 16T-27 17Z"/><path fill="#ffc800" d="M-27-17Q-13-24 0-18T27-18V9Q13 15 0 10T-27 11Z"/><path fill="none" stroke="#fff3c4" stroke-width="1.6" stroke-dasharray="3 3" d="M-22-13Q-11-18 0-13T22-13V5Q11 10 0 6T-22 7Z"/></g></g></g></g>
+<!-- 도장: 스프레이 건 -->
+<g class="fx fx-spray"><g class="look"><g transform="translate(212 58) rotate(-6)"><path class="blink" fill="url(#g-mist)" d="M-10-2L-86-28Q-98-2-86 24Z"/><path fill="#17191e" stroke="#7f8694" d="M20 3H38L45 42H29Z"/><path fill="none" stroke="#17191e" stroke-width="3" stroke-linecap="round" d="M14 6Q12 19 22 23"/><path fill="#343943" stroke="#7f8694" d="M0-10H36a7 7 0 0 1 7 7V6H0Z"/><path fill="#c6cbd5" d="M0-8L-11-5V1L0 4Z"/><path fill="#ffc800" d="M9-11L4-36H34L28-11Z"/><path fill="#e0a800" d="M2-41H36V-35H2Z"/></g></g></g>
+<!-- 색종이 -->
+<g class="fx fx-ready confetti"><path fill="#0b0b0f" d="M34-6l10 5-5 10-10-5ZM112-22l9-5 5 9-9 5ZM262-8l10-3 3 10-10 3ZM330 20l8 7-7 8-8-7ZM10 62l10 2-2 10-10-2ZM224-32l8 4-4 8-8-4Z"/><path fill="#fff" d="M70-22l10-3 3 9-10 3ZM148-26l4 9-9 4-4-9ZM296-24l9 5-5 9-9-5ZM336-14l5 9-8 5-5-9ZM344 56l8-4 5 8-8 5ZM14 26l8 5-5 8-8-5ZM186-34l9 1-1 9-9-1Z"/></g>
+</svg>
+                    <div class="say">
+                        <!-- 단계가 바뀌면 이 줄이 바뀌고, 화면 읽기 프로그램이 읽어 준다. -->
+                        <h1 class="headline" id="headline" aria-live="polite"></h1>
+                        <span class="stamp" aria-hidden="true"><svg focusable="false" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+                    </div>
                     <div class="eta">
                         <p class="eta-label" id="eta-label"></p>
+                        <!-- 큰 숫자는 눈으로만. 화면 읽기 프로그램은 eta-when을 읽는다 -->
+                        <p class="eta-big" id="eta-big" aria-hidden="true" hidden>
+                            <span class="big-lead" id="big-lead"><span id="big-day"></span> <span id="big-half"></span></span>
+                            <span class="big-time"><span class="big-main" id="big-main"></span> <span class="big-tail" id="big-tail"></span></span>
+                        </p>
                         <p class="eta-when" id="eta-when"></p>
                         <p class="eta-left" id="eta-left"></p>
                     </div>
-                    <div class="progress" id="progress">
-                        <ol class="steps" id="steps" aria-label="진행 단계"></ol>
-                        <p class="progress-caption">
-                            <span id="step-caption"></span>
-                            <span id="next-caption"></span>
+
+                    <div class="stub" id="stub">
+                        <div class="progress" id="progress">
+                            <p class="progress-caption">
+                                <span id="step-caption"></span>
+                                <span id="next-caption"></span>
+                            </p>
+                            <ol class="steps" id="steps" aria-label="진행 단계"></ol>
+                        </div>
+                        <!-- 가게 주소: 가게로 와야 하는 때(예약·다 됨)에만 -->
+                        <p class="field" id="addr" hidden>
+                            <span class="field-label">가게 주소</span>
+                            <span class="field-value" id="addr-text"></span>
                         </p>
-                    </div>
-                </section>
-
-                <div class="check-row">
-                    <p class="checked" id="checked"></p>
-                    <button class="btn btn-ghost" type="button" id="refresh">
-                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"></path><path d="M20 4v4.5h-4.5"></path></svg>
-                        <span>다시 확인</span>
-                    </button>
-                </div>
-
-                <section class="band-delay" id="delay" aria-labelledby="delay-title" hidden>
-                    <span class="band-icon" aria-hidden="true">
-                        <svg focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>
-                    </span>
-                    <div class="band-text">
-                        <h2 class="band-title" id="delay-title">예상보다 늦어지고 있어요</h2>
-                        <p class="band-note" id="delay-note"></p>
+                        <p class="field field-door" id="door-wrap" hidden>
+                            <span class="field-label">문 번호</span>
+                            <span class="door"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span class="door-code" id="door-code"></span></span>
+                        </p>
+                        <!-- 입금 계좌: 다 됐을 때만, 가게가 켜 둔 때만 -->
+                        <section class="field field-wide" id="pay" aria-labelledby="pay-title" hidden>
+                            <div class="pay-head">
+                                <h2 class="field-label" id="pay-title">입금 계좌</h2>
+                                <p class="pay-who"><span id="pay-bank"></span> <span id="pay-holder"></span></p>
+                            </div>
+                            <p class="pay-number" id="pay-number"></p>
+                            <p class="pay-note">금액은 가게에서 안내드린 대로 보내 주세요.</p>
+                            <p class="copy-note" id="pay-copy-note" role="status" hidden></p>
+                        </section>
+                        <!-- 찾아간 뒤: 리뷰 버튼을 첫 화면에 -->
+                        <section class="field field-wide thanks-card" id="thanks" aria-labelledby="thanks-title" hidden>
+                            <h2 class="thanks-title" id="thanks-title"></h2>
+                            <a class="btn btn-block btn-review" id="review" href="/" target="_blank" rel="noopener noreferrer" hidden>
+                                <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.9 0l.5.5a2 2 0 0 1 0 2.9L8.6 18.8z"></path></svg>
+                                <span>리뷰 남기기</span>
+                            </a>
+                            <p class="thanks-text" id="thanks-call">이용하시고 궁금한 점은 편하게 전화 주세요.</p>
+                        </section>
                     </div>
                 </section>
 
                 <section class="note" id="note" aria-labelledby="note-from" hidden>
-                    <h2 class="note-from" id="note-from">가게가 남긴 말</h2>
-                    <p class="bubble" id="note-text"></p>
+                    <span class="note-face" aria-hidden="true"><svg focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11"></path><rect x="3" y="11" width="18" height="6" rx="2"></rect><path d="M6.5 17v2M17.5 17v2"></path></svg></span>
+                    <div class="bubble">
+                        <h2 class="note-from" id="note-from">가게가 남긴 말</h2>
+                        <p id="note-text"></p>
+                    </div>
                 </section>
 
-                <!-- 실제 작업 사진 + 약속 3줄 (12/15): 누가 어떻게 차를 다루는지 보여 준다. 찾아간 뒤엔 감사 카드가 대신 -->
+                <div class="card more" id="more">
+                    <!-- 가게 이용 안내: 입고 뒤~찾아가기 전, 가게가 적어 둔 때만 -->
+                    <section class="more-row" id="guide" aria-labelledby="guide-title" hidden>
+                        <h2 class="card-title" id="guide-title">가게 이용 안내</h2>
+                        <p class="guide-text" id="guide-text"></p>
+                        <!-- 작업 중의 문 번호. 다 되면 위 카드에 보인다 -->
+                        <p class="guide-door" id="guide-door" hidden>
+                            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.5"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+                            <span>문 번호</span> <span class="door-code" id="guide-door-code"></span>
+                        </p>
+                    </section>
+                    <!-- 진행 순서: 누르면 단계마다 시각이 나온다 -->
+                    <details class="more-row" id="timeline-card">
+                        <summary>
+                            <h2 class="card-title" id="timeline-title">진행 순서</h2>
+                            <svg class="chevron" aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"></path></svg>
+                        </summary>
+                        <ol class="timeline" id="timeline"></ol>
+                    </details>
+                </div>
+
+                <!-- 약속 3줄 + 작업장 사진: 예약·진행 중에만. 실제로 안 하는 일(단계마다 카톡)은 약속하지 않는다 -->
                 <section class="card trust-card" id="trust" aria-labelledby="trust-title">
-                    <img class="trust-photo" src="/assets/photos/work-polish-1.webp" width="800" height="842" alt="카토리 작업장에서 차 표면을 광택기로 다듬는 모습" loading="lazy" decoding="async">
-                    <h2 class="card-title" id="trust-title">맡기신 차, 이렇게 작업해요</h2>
-                    <p class="trust-lead">차 한 대 한 대, 사람 손으로 직접 마무리합니다.</p>
-                    <ul class="promises" aria-label="카토리가 약속드려요">
-                        <li>단계가 바뀔 때마다 먼저 알려 드려요</li>
-                        <li>비용이 늘어나면 작업 전에 꼭 먼저 여쭤봐요</li>
-                        <li>문제가 생기면 저희가 먼저 연락드려요</li>
+                    <figure class="trust-figure" id="trust-photo">
+                        <img class="trust-photo" src="/assets/photos/work-polish-1.webp" width="800" height="842" alt="카토리 작업장에서 차 표면을 광택기로 다듬는 모습" loading="lazy" decoding="async">
+                        <figcaption class="photo-tag">카토리 작업장 모습이에요</figcaption>
+                    </figure>
+                    <h2 class="card-title" id="trust-title">카토리가 약속드려요</h2>
+                    <ul class="promises">
+                        <li>비용은 꼭 먼저 여쭤보고 진행해요</li>
+                        <li>알려 드릴 일이 있으면 저희가 먼저 연락드려요</li>
+                        <li>진행 상황은 이 화면에서 언제든 볼 수 있어요</li>
                     </ul>
-                </section>
-
-                <!-- 가게 이용 안내: 입고 뒤~찾아가기 전, 가게가 적어 둔 때만 -->
-                <section class="card info-card" id="guide" aria-labelledby="guide-title" hidden>
-                    <h2 class="card-title" id="guide-title">가게 이용 안내</h2>
-                    <p class="guide-text" id="guide-text"></p>
-                    <p class="door" id="door-wrap" hidden>
-                        <span class="door-label">문 번호</span>
-                        <span class="door-code" id="door-code"></span>
-                    </p>
-                </section>
-
-                <!-- 입금 계좌: 다 됐을 때만, 가게가 켜 둔 때만 -->
-                <section class="card info-card" id="pay" aria-labelledby="pay-title" hidden>
-                    <h2 class="card-title" id="pay-title">입금 계좌</h2>
-                    <p class="pay-bank" id="pay-bank"></p>
-                    <p class="pay-number" id="pay-number"></p>
-                    <p class="pay-holder" id="pay-holder"></p>
-                    <button class="btn btn-secondary btn-block" type="button" id="pay-copy">
-                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
-                        <span>계좌번호 복사</span>
-                    </button>
-                    <p class="copy-note" id="pay-copy-note" role="status" hidden></p>
-                </section>
-
-                <!-- 찾아간 뒤 감사 인사: 찾아감(closed)일 때만. 리뷰 주소(https)가 설정돼 있으면 리뷰 버튼도 -->
-                <section class="card info-card thanks-card" id="thanks" aria-labelledby="thanks-title" hidden>
-                    <img class="trust-photo" src="/assets/photos/work-polish-2.webp" width="800" height="808" alt="카토리 작업자가 차 지붕을 광택기로 마무리하는 모습" loading="lazy" decoding="async">
-                    <h2 class="card-title" id="thanks-title">믿고 맡겨 주셔서 감사합니다</h2>
-                    <p class="thanks-text">오늘도 정말 좋은 하루 되세요 ☀️</p>
-                    <p class="thanks-text" id="thanks-ask" hidden>짧은 리뷰를 남겨 주시면 저희에게 큰 힘이 됩니다.</p>
-                    <a class="btn btn-primary btn-block btn-big" id="review" href="/" target="_blank" rel="noopener noreferrer" hidden>
-                        <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"></path></svg>
-                        <span>리뷰 남기기</span>
-                    </a>
-                </section>
-
-                <section class="card" aria-labelledby="history-title">
-                    <h2 class="card-title" id="history-title">기록</h2>
-                    <ol class="history" id="history"></ol>
                 </section>
             </article>
 
@@ -173,19 +268,21 @@
             <noscript><p class="card">이 화면은 자바스크립트가 켜져 있어야 보여요.</p></noscript>
         </main>
 
+        <!-- 늘 화면 아래에 있는 버튼 줄. 무엇을 둘지는 dockActions(track-view.mjs)가 고른다 -->
         <footer class="dock" id="dock" hidden>
-            <!-- 가게 주소: 오시는 길 버튼과 같이(예약 화면에서만), 주소가 설정돼 있을 때만 -->
-            <p class="dock-addr" id="addr" hidden></p>
             <div class="dock-row">
-                <a class="btn btn-primary" id="call" href="/" hidden>
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>
-                    <span>가게에 전화하기</span>
+                <a class="btn" id="call" href="/" hidden>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path></svg>
+                    <span id="call-text">가게에 전화하기</span>
                 </a>
-                <!-- 오시는 길: 예약 화면에서만, 가게 지도 주소(https)가 설정돼 있을 때만 -->
-                <a class="btn btn-secondary" id="map" href="/" target="_blank" rel="noopener noreferrer" hidden>
-                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg>
+                <a class="btn" id="map" href="/" target="_blank" rel="noopener noreferrer" hidden>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg>
                     <span>오시는 길</span>
                 </a>
+                <button class="btn" type="button" id="pay-copy" hidden>
+                    <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"></rect><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"></path></svg>
+                    <span id="copy-text">계좌 복사</span>
+                </button>
             </div>
         </footer>
     </div>
@@ -195,17 +292,21 @@
         <li class="step">
             <span class="seg" aria-hidden="true">
                 <svg class="seg-check" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-                <span class="seg-dot"></span>
+                <svg class="seg-car" focusable="false" width="30" height="13" viewBox="28 -2 308 126" fill="currentColor"><use data-part="" href="#sedan"></use><circle cx="93" cy="96" r="25"></circle><circle cx="274" cy="96" r="25"></circle></svg>
             </span>
             <span class="step-name" aria-hidden="true"></span>
             <span class="sr-only step-sr"></span>
         </li>
     </template>
 
-    <template id="tpl-history">
-        <li class="history-row">
-            <span class="history-time"></span>
-            <span class="history-name"></span>
+    <template id="tpl-timeline">
+        <li class="tl-row">
+            <span class="tl-mark" aria-hidden="true">
+                <svg focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+            </span>
+            <span class="tl-name"></span>
+            <span class="tl-word"></span>
+            <span class="tl-time"></span>
         </li>
     </template>
 </body>

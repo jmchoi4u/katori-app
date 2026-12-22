@@ -22,11 +22,12 @@ test('진행 화면에 작업 사진 카드와 약속 3줄이 있다', () => {
   assert.equal([...card.matchAll(/<li\b/g)].length, 3, '약속은 3줄');
 });
 
-test('감사 카드에도 작업 사진이 있다', () => {
+test('찾아간 뒤 화면에도 작업 사진이 있고, 처음엔 숨어 있다', () => {
   // 준비·실행
-  const card = html.match(/<section class="card info-card thanks-card"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const photo = imgs.find((tag) => attr(tag, 'id') === 'thanks-photo') ?? '';
   // 확인
-  assert.match(card, /<img\b[^>]*src="\/assets\/photos\/[^"]+\.webp"/);
+  assert.match(photo, /src="\/assets\/photos\/[^"]+\.webp"/);
+  assert.match(photo, /\shidden>$/);
 });
 
 test('사진마다 설명(alt)·크기(width·height)가 있고, 늦게 받기(lazy)다', () => {
@@ -56,9 +57,18 @@ test('사진 파일은 이 사이트 안에 있고, 가볍고, 위치·카메라
   }
 });
 
-test('찾아간 뒤(감사 카드)에는 작업 사진 카드를 숨긴다 — 사진이 두 번 나오지 않게', () => {
+test('작업 사진 카드는 예약·진행 중에만 보인다 — 다 됐을 때 계좌·문 번호를 가리지 않게', () => {
   // 준비
   const js = readFileSync(join(PUBLIC, 'assets', 'track-page.mjs'), 'utf8');
   // 실행·확인
-  assert.match(js, /\$\('trust'\)\.hidden\s*=\s*Boolean\(view\.thanks\)/);
+  assert.match(js, /\$\('trust'\)\.hidden\s*=\s*!view\.showTrust/);
+});
+
+test('실제로 안 보내는 알림을 약속하지 않는다 — 단계마다 카톡이 가지는 않는다', () => {
+  assert.doesNotMatch(html, /단계가 바뀔 때마다/);
+});
+
+test('사진은 내 차 사진으로 오해하지 않게 작업장 모습이라고 적는다', () => {
+  const card = html.match(/<section class="card trust-card"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(card, /카토리 작업장 모습이에요/);
 });
