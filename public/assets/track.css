@@ -557,6 +557,36 @@ summary::-webkit-details-marker { display: none; }
 
 /* ── 약속 + 작업 사진 ── */
 
+/* 홈페이지 첫 화면의 평점·순위. 색과 칸 비율은 홈페이지(home-hero.css) 값 그대로다. */
+.proof { container-type: inline-size; margin-top: 4px; padding: 26px var(--pad) 20px; border-radius: 28px; background: #07111f; color: #ffffff; }
+.proof-title { font-size: 2.125rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.065em; }
+.proof-title em { color: #64d6ff; font-style: normal; }
+.proof-row {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    margin-top: 18px;
+    padding: 12px 0;
+    border-block: 1px solid #ffffff29;
+    color: #e4edf9;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+}
+.proof-row a { display: grid; align-content: center; gap: 3px; min-height: 60px; color: inherit; text-decoration: none; }
+.proof-row strong { display: block; color: #ffffff; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.04em; }
+.proof-rating { border-right: 1px solid #ffffff36; }
+.proof-rating strong [aria-hidden] { color: #ffcd54; font-size: 0.8em; }
+.proof-rating strong small { color: #b1c0d3; font-size: 0.54em; }
+.proof-row .proof-ranks { grid-template-columns: 1fr 1.16fr; }
+.proof-ranks strong { margin-bottom: 3px; color: #ffda80; }
+.proof-source { margin-top: 12px; color: #b1c0d3; font-size: 0.875rem; line-height: 1.5; text-wrap: pretty; }
+/* 좁은 폰이나 큰 글자에서는 평점을 위로, 1위 둘을 아래로 */
+@container (max-width: 17rem) {
+    .proof-row { grid-template-columns: 1fr; gap: 12px; }
+    .proof-rating { padding-bottom: 12px; border-right: 0; border-bottom: 1px solid #ffffff36; }
+}
+
 .trust-card.card { overflow: hidden; margin-top: 4px; padding: 22px var(--pad); border-radius: 28px; background: var(--trust); color: #ffffff; }
 .trust-photo { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 62%; }
 .trust-figure { container-type: inline-size; position: relative; margin: -22px calc(-1 * var(--pad)) 18px; }

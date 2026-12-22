@@ -590,6 +590,7 @@ export function buildTrackView(track, now, timeZone = SEOUL) {
     dockActions: dockActions({ tel, ...dock }, Boolean(pay)),
     // 찾아간 뒤에만 감사 카드
     thanks: state === 'closed',
+    showProof: state !== 'canceled',
     showTrust: TRUST_STATES.includes(state),
     // 사진은 광택 작업 모습이라 사고수리 손님에게는 안 보인다
     trustPhoto: track.kind !== 'repair',
