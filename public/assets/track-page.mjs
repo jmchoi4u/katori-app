@@ -344,6 +344,7 @@ async function copyAccount() {
 // 찾아간 뒤 감사 인사 카드. 리뷰 주소가 있을 때만 리뷰 부탁 글과 큰 버튼을 보인다.
 function renderThanks(view) {
   $('thanks').hidden = !view.thanks;
+  $('trust').hidden = Boolean(view.thanks); // 찾아간 뒤엔 감사 카드(사진 포함)가 대신
   const review = $('review');
   review.hidden = !view.reviewUrl;
   $('thanks-ask').hidden = !view.reviewUrl;

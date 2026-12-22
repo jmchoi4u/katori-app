@@ -543,6 +543,57 @@ button { font: inherit; color: inherit; }
 .thanks-text { color: var(--text); }
 .btn-big { min-height: 56px; font-size: 1.0625rem; font-weight: 700; }
 
+/* ── 실제 작업 사진 카드 (12/15) ─────────────── */
+
+.trust-card { display: flex; flex-direction: column; gap: 6px; }
+.trust-photo {
+    display: block;
+    width: calc(100% + 36px);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    margin: -18px -18px 10px;
+    object-fit: cover;
+    object-position: 50% 62%;
+    border-radius: 20px 20px 0 0;
+    background: var(--bone);
+}
+.trust-lead { color: var(--muted); }
+.promises {
+    display: grid;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.promises li {
+    position: relative;
+    padding-left: 26px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+.promises li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.28em;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--gold);
+}
+.promises li::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: calc(0.28em + 4px);
+    width: 4px;
+    height: 7px;
+    border: solid var(--ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
 /* ── 가게 이용 안내 · 입금 계좌 카드 ─────────────── */
 
 .info-card { gap: 6px; }
