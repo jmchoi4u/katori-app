@@ -201,7 +201,7 @@ function renderControl(item) {
   main.textContent = action.label;
   main.className = `big ${action.tone === "done" ? "done" : ""}`;
   main.disabled = action.op === null;
-  main.onclick = () => act({ op: action.op, id }, action.op === "pickup" ? "찾아감으로 바꿨어요. 손님 화면에 '찾아가셨어요'가 떠요." : `손님 폰에 "${action.label.replace(/^다음: | ▶$/g, "")}"이 떴어요.`);
+  main.onclick = () => act({ op: action.op, id }, action.op === "pickup" ? "찾아감으로 바꿨어요. 손님 화면이 감사 인사로 바뀌어요." : `손님 폰에 "${action.label.replace(/^다음: | ▶$/g, "")}"이 떴어요.`);
 
   $("btn-back").hidden = !canGoBack(view);
   $("btn-back").onclick = () => act({ op: "back", id }, "한 칸 되돌렸어요.");
@@ -210,7 +210,7 @@ function renderControl(item) {
   $("eta-chips").replaceChildren(...etaChoices(Date.now()).map((c) =>
     chip(c.label, () => act({ op: "eta", id, eta: c.value }, c.value ? `다 되는 시각을 "${c.label}"로 알렸어요.` : "예상 시각을 지웠어요."))));
   $("delay-chips").replaceChildren(...DELAY_CHOICES.map((c) =>
-    chip(c.label, () => act({ op: "delay", id, note: c.value }, c.value ? "손님 화면에 노란 '늦어져요' 띠가 떴어요." : "늦어짐 알림을 지웠어요."),
+    chip(c.label, () => act({ op: "delay", id, note: c.value }, c.value ? "손님 화면이 \"예상 완료 시각\"과 \"찾으러 오시기 전에 전화\" 안내로 바뀌었어요(이유는 안 보여요)." : "늦어짐 알림을 지웠어요."),
       view.delay ? view.delay.note === c.value : false)));
   for (const box of [$("eta-chips"), $("delay-chips"), $("note-form")]) {
     for (const control of box.querySelectorAll("button, input")) control.disabled = !open;

@@ -63,3 +63,14 @@ test('너무 오래 걸리면 끊고 network', async () => {
   });
   assert.deepEqual(await getTrack(TOKEN, '', { fetchImpl: slow, timeoutMs: 20 }), { type: 'network' });
 });
+
+test('머리말만 오고 내용이 안 오면 시간 제한에서 끊고 "network"로 돌려준다(안 그러면 다시 확인이 영영 돈다)', async () => {
+  // 준비: 응답은 왔지만 본문은 끊길 때까지 안 오는 가짜 fetch
+  const fetchImpl = async (_url, { signal }) => ({
+    ok: true,
+    status: 200,
+    json: () => new Promise((_done, fail) => signal.addEventListener('abort', () => fail(new Error('aborted')))),
+  });
+  // 실행·확인
+  assert.deepEqual(await getTrack(TOKEN, '', { fetchImpl, timeoutMs: 20 }), { type: 'network' });
+});

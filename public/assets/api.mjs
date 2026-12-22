@@ -20,6 +20,7 @@ export async function getTrack(token, since, { fetchImpl = globalThis.fetch, tim
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   let response;
+  let data;
   try {
     response = await fetchImpl(API_PATH, {
       method: 'POST',
@@ -29,13 +30,14 @@ export async function getTrack(token, since, { fetchImpl = globalThis.fetch, tim
       credentials: 'omit',
       signal: controller.signal,
     });
+    data = await readJson(response); // 내용까지 다 받을 때까지 시간 제한을 건다(머리말만 오고 끊기는 일이 있다)
+    if (controller.signal.aborted) return { type: 'network' };
   } catch {
     return { type: 'network' };
   } finally {
     clearTimeout(timer);
   }
 
-  const data = await readJson(response);
   if (response.ok && data && data.ok === true) {
     if (data.unchanged === true) return { type: 'unchanged' };
     if (data.track && typeof data.track === 'object') return { type: 'track', track: data.track };
