@@ -882,3 +882,17 @@ test('남은 시간일 때만 알약으로 보여 주고, 긴 안내 문장은 �
   assert.equal(buildTrackView(sampleTrack({ eta: null }), NOW, SEOUL).isLeftTime, false);
   assert.equal(buildTrackView(sampleTrack({ delay: { note: '', at: '2026-11-28T03:00:00.000Z' } }), NOW, SEOUL).isLeftTime, false);
 });
+
+test('고객에게 약속한 다음 연락 시각은 정비 차량에만 보이고 종료 후에는 사라진다', () => {
+  const t=sampleTrack({kind:'repair',state:'working',sample:false,note:'확인 중입니다.\n다음 연락 예정 · 2026년 11월 28일 15:20'});
+  const view=buildTrackView(t,NOW,SEOUL);
+  assert.equal(view.contactTime,'11월 28일 15:20');
+  assert.equal(view.note,'확인 중입니다.');
+  for(const state of ['closed','canceled']){
+    const end=buildTrackView({...t,state},NOW,SEOUL);
+    assert.equal(end.contactTime,'');
+    assert.doesNotMatch(end.note,/15:20/);
+  }
+  assert.equal(buildTrackView({...t,kind:'wash'},NOW).contactTime,'');
+  assert.equal(buildTrackView({...t,note:'아직 협의 중'},NOW).contactTime,'');
+});

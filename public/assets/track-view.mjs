@@ -534,6 +534,20 @@ function dockView(track, state, shopName, now) {
 }
 
 // 서버 응답의 track 하나 → 화면에 필요한 모든 글.
+// 손님에게 한마디로 공개한 마지막 한 줄만 사용한다. 직원 상담 기록은 읽지 않는다.
+function contactLine(track,state,now) {
+  const note=String(track.note || '');
+  const match=/(?:^|\n)다음 연락 예정 · (\d{4})년 (\d{2})월 (\d{2})일 (\d{2}:\d{2})$/.exec(note);
+  if(!match || track.kind!=='repair' || track.sample) return {note,contactTime:''};
+  const [,year,month,day,time]=match;
+  const date=year+'-'+month+'-'+day+'T'+time;
+  const at=Date.parse(date+'+09:00');
+  if(!Number.isFinite(at) || new Date(at+KST_OFFSET).toISOString().slice(0,16)!==date)return {note,contactTime:''};
+  const text=note.slice(0,match.index);
+  if(state==='closed'||state==='canceled')return {note:text,contactTime:''};
+  return {note:text,contactTel:telHref(track.contactPhone),contactTime:Number(month)+'월 '+Number(day)+'일 '+time,contactPast:now>at};
+}
+
 export function buildTrackView(track, now, timeZone = SEOUL) {
   const steps = buildStepItems(track);
   const total = steps.length;
@@ -581,7 +595,7 @@ export function buildTrackView(track, now, timeZone = SEOUL) {
     steps,
     stepCaption: total ? `${Math.min(currentIndex + 1, total)} / ${total}단계 · ${step.name || ''}` : '',
     nextCaption: nextStep ? `다음은 ${nextStep.name}` : '',
-    note: String(track.note || ''),
+    ...contactLine(track,state,now),
     timeline: stepUnknown ? [] : buildTimeline(track, now, timeZone, etaKind === 'time' ? eta.when : ''),
     timelineTitle: state === 'closed' || state === 'canceled' ? '기록' : '진행 순서',
     phone: String(shop.phone || ''),

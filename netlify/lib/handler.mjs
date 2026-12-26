@@ -135,11 +135,21 @@ async function trackGet(ctx, body) {
   if (token !== SAMPLE_TOKEN && !looksLikeToken(token)) fail(400, "bad_request");
 
   let track;
+  let contactChecked = false;
   if (token === SAMPLE_TOKEN) {
     track = publicView(sampleRow(ctx.now), ctx.phones, { sample: true });
   } else {
     const row = await findVisibleRow(ctx, token);
     track = publicView(row, ctx.phones);
+    // 배정·업무번호는 차량 updated_at을 갱신하지 않는다. 삭제한 번호도 다음 조회에 반영한다.
+    if (row.shop === "mokgam" && row.kind === "repair" && Object.hasOwn(row, "business_line")) {
+      contactChecked = true;
+      if (!row.closed_at && !row.canceled_at && typeof row.business_line === "string" &&
+          /^0[0-9]{1,3}-?[0-9]{3,4}-?[0-9]{4}$/.test(row.business_line) &&
+          /(?:^|\n)다음 연락 예정 · \d{4}년 \d\d월 \d\d일 \d\d:\d\d$/.test(row.note || "")) {
+        track.contactPhone = row.business_line;
+      }
+    }
   }
   // 오시는 길(https 주소)·가게 주소·리뷰 주소는 설정돼 있을 때만 붙인다.
   // 없으면 칸 자체가 없다(화면이 버튼·주소 줄을 숨김). 지도 주소가 없으면 가게 주소로 지도 링크를 만든다.
@@ -152,7 +162,7 @@ async function trackGet(ctx, body) {
   for (const [key, value] of Object.entries(extra)) {
     if (value) track.shop = { ...track.shop, [key]: value };
   }
-  if (since !== null && since === track.updatedAt) return { unchanged: true };
+  if (!contactChecked && since !== null && since === track.updatedAt) return { unchanged: true };
   return { track };
 }
 

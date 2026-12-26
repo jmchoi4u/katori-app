@@ -18,7 +18,7 @@ export function storeFromEnv(env, { fetchImpl = fetch } = {}) {
   const url = envValue(env, "SUPABASE_URL");
   const key = envValue(env, "SUPABASE_PUBLISHABLE_KEY");
   if (url !== "" && key !== "") {
-    return { kind: "supabase", store: createSupabaseStore({ url, key, fetchImpl }) };
+    return { kind: "supabase", store: createSupabaseStore({ url, key, fetchImpl, businessContact: envValue(env, "TRACK_PUBLIC_CONTACTS") === "1" }) };
   }
   return { kind: "memory", store: createMemoryStore() };
 }
