@@ -3,7 +3,7 @@
  * 왜 이렇게 생겼나
  * - 의존성 0개를 지키려고 Supabase 라이브러리 대신 fetch로 PostgREST 주소를 직접 부른다.
  * - 쓰는 열쇠는 publishable key(힘이 약한 열쇠)다. 이 열쇠로는 표 app_tracks를 직접 못 읽고,
- *   DB 함수 app_track_by_hash 하나만 부를 수 있다(supabase.sql). 그 함수는 손님에게 보여도 되는 칸만 돌려준다.
+ *   기본 app_track_by_hash 또는 선택한 공개 업무번호 포함 조회만 호출한다. 그 함수는 손님에게 보여도 되는 칸만 돌려준다.
  * - 그래서 여기서 받는 줄에는 id·hidden_at·memo·staff_id가 없다. handler와 publicView는 그런 줄로도 돈다
  *   (tests/store-supabase.test.mjs가 지킨다).
  * - insert·update는 직원 앱만 한다. 여기서는 부르면 바로 오류를 던진다(실수로 쓰는 코드를 넣지 않게).
@@ -37,15 +37,15 @@ async function refuseWrite() {
   throw new Error("손님앱은 쓰지 않는다: 진행 건을 만들고 고치는 일은 직원 앱이 한다");
 }
 
-export function createSupabaseStore({ url, key, fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS, now = Date.now }) {
-  const rpcUrl = `${trimSlash(url)}/rest/v1/rpc/app_track_by_hash`;
+export function createSupabaseStore({ url, key, businessContact = false, fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS, now = Date.now }) {
+  const rpcUrl = `${trimSlash(url)}/rest/v1/rpc/${businessContact ? "app_track_with_contact" : "app_track_by_hash"}`;
   const rateHit = createRateCounter({ now });
 
   // 요청 하나 보내기. 인터넷 오류·시간 초과는 원래 오류 대신 깨끗한 오류로 바꾼다
   // (원래 오류에는 주소가 들어 있을 수 있어서 cause로도 붙이지 않는다).
-  async function postRpc(body) {
+  async function postRpc(body, target = rpcUrl) {
     try {
-      return await fetchImpl(rpcUrl, {
+      return await fetchImpl(target, {
         method: "POST",
         headers: {
           apikey: key,
@@ -78,7 +78,11 @@ export function createSupabaseStore({ url, key, fetchImpl = fetch, timeoutMs = D
   async function findByTokenHash(hash) {
     // handler는 늘 hashToken()의 결과를 넘긴다. 그래도 모양이 틀리면 DB에 묻지 않고 "없음"으로 본다.
     if (typeof hash !== "string" || !TOKEN_HASH_PATTERN.test(hash)) return null;
-    const res = await postRpc({ p_hash: hash });
+    let res = await postRpc({ p_hash: hash });
+    if (businessContact && [403,404].includes(res.status)) {
+      // 배포 순서가 엇갈려도 기존 읽기 전용 조회로만 되돌아간다.
+      res = await postRpc({ p_hash: hash }, rpcUrl.replace(/app_track_with_contact$/, "app_track_by_hash"));
+    }
     const rows = await readRows(res);
     return rows.length > 0 ? rows[0] : null;
   }

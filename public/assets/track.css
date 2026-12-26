@@ -631,3 +631,8 @@ summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .step.is-current .seg::after, .shine { display: none; }
 }
+.next-contact{border-inline-start:4px solid var(--gold-text);padding:20px}
+.next-contact h2{font-size:1rem;color:var(--muted);margin:0}
+.next-contact strong{display:block;font-size:1.55rem;margin:.35rem 0 .45rem;font-variant-numeric:tabular-nums}
+.next-contact p{line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+.next-contact a:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:12px;padding-inline:10px;border-radius:14px;background:var(--gold);color:#191810;font-weight:750;text-decoration:none;text-align:center;word-break:keep-all}

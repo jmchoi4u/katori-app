@@ -26,7 +26,7 @@ export const MAX_TRACKS = 10;
 export const MAX_SNAPSHOT_CHARS = 16 * 1024;
 
 // 저장본에 넣지 않는 칸: 문 번호·계좌번호가 폰 저장소에 남지 않게(화면에서만 잠깐 보인다).
-export const NOT_SAVED_FIELDS = ['guide', 'doorCode', 'pay'];
+export const NOT_SAVED_FIELDS = ['guide', 'doorCode', 'pay', 'contactPhone'];
 // 위 칸이 들어올 수 있는 상태(입고 뒤~찾아가기 전)
 const COPY_STATES = ['working', 'ready'];
 

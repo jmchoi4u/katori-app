@@ -25,6 +25,7 @@ export const EDGE_MAX_BODY = 8 * 1024; // handler의 본문 한도와 같다
 
 // 서버 함수가 읽는 환경 변수 전부 + 엣지 끄기 스위치. 엣지 껍데기가 이 이름들만 Netlify.env.get으로 읽는다.
 export const EDGE_ENV_NAMES = [
+  "TRACK_PUBLIC_CONTACTS",
   "SUPABASE_URL",
   "SUPABASE_PUBLISHABLE_KEY",
   "APP_SHOP_PHONE_GEUMI",

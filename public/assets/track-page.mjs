@@ -153,7 +153,7 @@ async function checkNow(pendingAnswer, { byHand = false } = {}) {
 // 저장본에는 계좌·문 번호가 없어서, 온전한 답을 한 번 받을 때까지는 저장본 규칙(saved.mjs)을 따른다.
 function sinceForNext() {
   if (!state.track) return '';
-  return state.fromSaved ? sinceForSnapshot(state.track) : state.track.updatedAt;
+  return state.track?.contactPhone ? '' : state.fromSaved ? sinceForSnapshot(state.track) : state.track.updatedAt;
 }
 
 function handleResult(result) {
@@ -179,6 +179,7 @@ function handleResult(result) {
   if (FORGET_CODES.includes(code)) saved.remove(state.token);
   if (state.track && !STOP_CODES.includes(code)) {
     // 이미 본 내용(저장본 포함)이 있으면 지우지 않고, 마지막 확인 줄만 바꾼다.
+    if (state.track.contactPhone) delete state.track.contactPhone;
     if (code === 'network') setMode('offline');
     else if (code === 'rate_limited') setMode('waiting');
     else setMode('trouble');
@@ -263,6 +264,18 @@ function renderTrack(before) {
   setText('step-caption', view.stepCaption);
   setText('next-caption', view.nextCaption);
 
+  const promise=$('next-contact');
+  promise.hidden=!view.contactTime;
+  if(view.contactTime){
+    setSame('contact-time',view.contactTime);
+    const call=$('contact-call');
+    const number=view.contactTel || view.tel;
+    call.hidden=!number;
+    setSame('contact-call',view.contactTel?'담당 책임자에게 전화하기':'정비소로 전화하기');
+    if(number)call.href=number;
+    else call.removeAttribute('href');
+    setSame('contact-text',view.contactPast?'연락을 기다리고 계신가요? 전화로 현재 작업 상황을 확인하실 수 있어요.':'담당 책임자가 진행 상황을 안내드릴 예정입니다. 궁금한 점은 전화로도 문의해 주세요.');
+  }else $('contact-call').removeAttribute('href');
   $('note').hidden = !view.note;
   setSame('note-text', view.note);
   setSame('note-from', `${view.shopName}에서 남긴 말`);
@@ -274,7 +287,7 @@ function renderTrack(before) {
   renderChecked();
   renderThanks(view);
   renderDock(view);
-  $('proof').hidden = !view.showProof;
+  $('proof').hidden = !view.showProof || state.track?.shop?.id !== 'geumi';
   $('trust').hidden = !view.showTrust;
   $('trust-photo').hidden = !view.trustPhoto;
 
